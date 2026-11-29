@@ -5,6 +5,8 @@
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 ![Python](https://img.shields.io/badge/Python-3.8%2B-blue.svg)
 
+> 📖 **完整使用文档（图文/单页 HTML）**：[USAGE.html](USAGE.html) —— 自包含，含界面预览、文件清单、命令示例与环境变量速查，直接用浏览器打开即可。
+
 ## 这是干嘛的
 
 做 GNSS 精密单点定位（PPP）或数据质量分析时，一个实验常常要处理几百个测站、几十天的数据，还要比较不同星座组合的精度。手工一站站下载、改配置、跑解算、查质量、画图，慢且易错，中途断了还得从头来。
@@ -61,6 +63,12 @@
 
 各仓库代码均无写死的本机路径，默认相对脚本目录运行。需要指向自己的工程目录时，用环境变量覆盖（如 `GNSS_BASE`、`GNSS_PVT_PKG`、`GNSS_ANUBIS_PKG`、`GNSS_ASSETS`、`ANUBIS_EXE` 等），详见各仓库 README。
 
+## 交流与反馈
+
+- **Issues**：在本仓库 Issues 页公开提问或报告问题。
+- **Discussions**：在本仓库 Discussions 页像论坛一样发帖交流（已开启）。
+- 想加 QQ 群 / 微信群，把群号补到 [USAGE.html](USAGE.html) 的"交流与联系"一节即可。
+
 ## 状态
 
-已整理并完成脱敏检查，推送到 GitHub：`zouzhouyyy/GNSS-Automation-Toolchain`（含三个子项目）。
+已整理并完成脱敏检查，推送到 GitHub：`zouzhouyyy/GNSS-Automation-Toolchain`（含三个子项目和单页 HTML 使用文档 `USAGE.html`）。
