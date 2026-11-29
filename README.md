@@ -1,11 +1,16 @@
 # GNSS 自动化工具链（开源仓库集）
 
+> An unattended batch-processing pipeline for GNSS PPP & quality analysis — chaining GREAT-PVT / Anubis / RTKLIB over hundreds of stations with checkpoint resume.
+>
 > 把 GREAT-PVT / Anubis / RTKLIB 串成一条能无人值守跑几百个测站的自动化流水线。
 
-![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
-![Python](https://img.shields.io/badge/Python-3.8%2B-blue.svg)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](great-pvt-batch/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
+[![English](https://img.shields.io/badge/English-Documentation-blue.svg)](README_EN.md)
 
-> 📖 **完整使用文档（图文/单页 HTML）**：[USAGE.html](USAGE.html) —— 自包含，含界面预览、文件清单、命令示例与环境变量速查，直接用浏览器打开即可。
+> 📖 **完整使用文档（图文/单页 HTML）**：[中文版 USAGE.html](USAGE.html) · [English USAGE_EN.html](USAGE_EN.html) —— 自包含，含界面预览、文件清单、命令示例与环境变量速查，直接用浏览器打开即可。
+>
+> 📖 **Project overview in English**: [README_EN.md](README_EN.md)
 
 ## 这是干嘛的
 
@@ -51,7 +56,7 @@
 
 - **引擎不打包**：GREAT-PVT 为 GPLv3、Anubis 为 GPL、RTKLIB 属 GPL 系。本仓库只调用它们的命令行，不捆绑分发；否则整个分发包须按 GPL 开源。引擎请自行从官方获取并遵守各自协议。
 - **不带数据与凭据**：仓库里没有观测数据、SP3 产品、`earthdata.txt` 等凭据文件，且已写进 `.gitignore`；CDDIS 账号走环境变量读取。
-- **无本机路径**：写死的 `D:\` / `C:\Users\ASUS` 等路径已清理为相对路径或环境变量。
+- **无本机路径**：写死的 `D:\` / `C:\Users\...` 等路径已清理为相对路径或环境变量。
 - **盲审注意**：若论文仍在双盲评审，仓库作者信息可能暴露身份，建议匿名结束后再公开。
 - **公网不可逆**：上传即公开，删除后也可能被缓存；打包好的大 zip、exe、观测数据一律不要传。
 
@@ -71,4 +76,4 @@
 
 ## 状态
 
-已整理并完成脱敏检查，推送到 GitHub：`zouzhouyyy/GNSS-Automation-Toolchain`（含三个子项目和单页 HTML 使用文档 `USAGE.html`）。
+已整理并完成脱敏检查，推送到 GitHub：`zouzhouyyy/GNSS-Automation-Toolchain`（含三个子项目，以及中英双语的项目说明 `README.md` / `README_EN.md` 与单页使用文档 `USAGE.html` / `USAGE_EN.html`）。
