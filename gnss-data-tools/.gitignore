@@ -1,0 +1,40 @@
+# 第三方引擎二进制（各遵其自身协议，不随本仓库分发）
+*.exe
+*.dll
+*.so
+bin/
+gnss/
+model/
+RTKLIB/
+
+# GNSS 数据产品（体积大、来源受限）
+*.obs
+*.nav
+*.sp3
+*.clk
+*.rnx
+*.Z
+*.gz
+*.zip
+sample_data/
+data_out/
+分析结果/
+
+# 凭据（绝不入库）
+earthdata.txt
+*.cred
+*.token
+.env
+
+# Python 缓存与构建
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.spec
+.cache/
+
+# 日志与临时
+*.log
+启动日志.txt
+_state.json
