@@ -1,0 +1,4 @@
+# 核心调度、下载、解析、SPP 引擎只用标准库，无需安装任何第三方包。
+# 只有绘图脚本（plot_enu_scatter.py、sat_azel.py --plot、各质量图）需要 matplotlib。
+# 用法：pip install -r requirements.txt
+matplotlib>=3.5
