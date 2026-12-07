@@ -22,9 +22,9 @@ This toolchain solves exactly that:
 
 In one line: it is not a new positioning algorithm, but an engineering toolchain that assembles existing engines into something that runs large batch experiments unattended.
 
-## The three repositories
+## The three subprojects
 
-| Repository | Role | Engine dependency |
+| Subproject | Role | Engine dependency |
 |---|---|---|
 | [gnss-data-tools](gnss-data-tools/) | Data acquisition & general algorithms: multi-source download, elevation/azimuth, pure-Python SPP, plotting | None (fully self-developed) |
 | [anubis-batch-qc](anubis-batch-qc/) | Anubis QC automation: batch scheduling, report parsing, quality grading, GUI | Anubis (GPL) |
@@ -54,7 +54,7 @@ All three layers share the download and algorithm modules in `gnss-data-tools`. 
 
 - No engines bundled: GREAT-PVT is GPLv3, Anubis is GPL, RTKLIB is GPL-family. This repository only calls their command lines and does not bundle or redistribute them (otherwise the whole distribution would have to be GPL-licensed). Obtain engines from official channels and comply with their licenses.
 - No data or credentials: no observation data, SP3 products or `earthdata.txt`-style files are included; they are listed in `.gitignore`. CDDIS accounts are read from environment variables.
-- No local paths: hardcoded `D:\` / `C:\Users\...` paths have been replaced with relative paths or environment variables.
+- No local paths: hardcoded `D:\` / `C:\Users\...` paths have been replaced with relative paths or environment variables. A few historical defaults remain in `gx_run.py` / `gx_worker.py` (sample station `BJFS_2025080`, year 2025 / DOY 80); override them with `GNSS_SAMPLE` / `GNSS_YEAR` / `GNSS_DOY`.
 - Double-blind review: if your paper is still under blind review, repository author information may reveal your identity - consider delaying publication until review ends.
 - Public posting is irreversible: once uploaded, content may remain cached after deletion. Never upload observation data, large binaries or credentials.
 
@@ -64,14 +64,13 @@ All self-developed code is licensed under **MIT**; see each subdirectory's `LICE
 
 ## Configuration
 
-Code in all repositories has no hardcoded local paths and runs relative to the script directory by default. To point at your own project directories, override with environment variables (e.g. `GNSS_BASE`, `GNSS_PVT_PKG`, `GNSS_ANUBIS_PKG`, `GNSS_ASSETS`, `ANUBIS_EXE`); see each repository's README and the [environment variable reference](USAGE_EN.html#env).
+Each subproject runs relative to the script directory by default. To point at your own project directories, override with environment variables (e.g. `GNSS_BASE`, `GNSS_PVT_PKG`, `GNSS_ANUBIS_PKG`, `GNSS_ASSETS`, `ANUBIS_EXE`). Only the standard library is required; plotting scripts additionally need `matplotlib` (see the root `requirements.txt`). See the [environment variable reference](USAGE_EN.html#env) and each subproject's README.
 
 ## Contact & feedback
 
 - Issues: ask questions or report problems publicly on the Issues page.
 - Discussions: post like a forum on the Discussions page (enabled).
-- A QQ / WeChat group can be added once created by the owner; otherwise Discussions is sufficient.
 
 ## Status
 
-Organized, sanitized and leak-checked, published at `zouzhouyyy/GNSS-Automation-Toolchain` (three subprojects, bilingual project docs `README.md` / `README_EN.md`, single-page user guides `USAGE.html` / `USAGE_EN.html`, and download-channel findings `FINDINGS_20261207.html` / `FINDINGS_20261207_EN.html`).
+Organized, sanitized and leak-checked, published at `zouzhouyyy/GNSS-Automation-Toolchain`. See the documents linked above for usage and dependencies.
