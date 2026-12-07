@@ -8,9 +8,11 @@
 [![Python](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
 [![English](https://img.shields.io/badge/English-Documentation-blue.svg)](README_EN.md)
 
-> 📖 **完整使用文档（图文/单页 HTML）**：[中文版 USAGE.html](USAGE.html) · [English USAGE_EN.html](USAGE_EN.html) —— 自包含，含界面预览、文件清单、命令示例与环境变量速查，直接用浏览器打开即可。
+> 完整使用文档（图文/单页 HTML）：[中文版 USAGE.html](USAGE.html) · [English USAGE_EN.html](USAGE_EN.html) —— 自包含，含界面预览、文件清单、命令示例与环境变量速查，直接用浏览器打开即可。
 >
-> 📖 **Project overview in English**: [README_EN.md](README_EN.md)
+> 下载通道实测结论（2026-12-07）：[中文版 FINDINGS_20261207.html](FINDINGS_20261207.html) · [English FINDINGS_20261207_EN.html](FINDINGS_20261207_EN.html) —— CDDIS / 武大 IGS / GitHub 各下载通道实测结论与可行方案。
+>
+> Project overview in English: [README_EN.md](README_EN.md)
 
 ## 这是干嘛的
 
@@ -18,9 +20,9 @@
 
 这套工具链专门解决这个问题：
 
-- **给谁用**：做 GNSS PPP、多星座定位、观测数据质量分析的科研人员和研究生。
-- **解决什么**：把「下载数据 → 批量解算 → 质量检核 → 结果出图」整条流程自动化，几百站批量跑，中断能续跑。
-- **怎么做到的**：调度、解析、下载、绘图、图形界面全部自研；解算内核仍用成熟的开源引擎，通过命令行子进程调用。
+- 给谁用：做 GNSS PPP、多星座定位、观测数据质量分析的科研人员和研究生。
+- 解决什么：把「下载数据 → 批量解算 → 质量检核 → 结果出图」整条流程自动化，几百站批量跑，中断能续跑。
+- 怎么做到的：调度、解析、下载、绘图、图形界面全部自研；解算内核仍用成熟的开源引擎，通过命令行子进程调用。
 
 一句话：它不是新的定位算法，而是把现有引擎组装成「能无人值守跑大批量实验」的工程化工具。
 
@@ -54,11 +56,11 @@
 
 ## 注意事项
 
-- **引擎不打包**：GREAT-PVT 为 GPLv3、Anubis 为 GPL、RTKLIB 属 GPL 系。本仓库只调用它们的命令行，不捆绑分发；否则整个分发包须按 GPL 开源。引擎请自行从官方获取并遵守各自协议。
-- **不带数据与凭据**：仓库里没有观测数据、SP3 产品、`earthdata.txt` 等凭据文件，且已写进 `.gitignore`；CDDIS 账号走环境变量读取。
-- **无本机路径**：写死的 `D:\` / `C:\Users\...` 等路径已清理为相对路径或环境变量。
-- **盲审注意**：若论文仍在双盲评审，仓库作者信息可能暴露身份，建议匿名结束后再公开。
-- **公网不可逆**：上传即公开，删除后也可能被缓存；打包好的大 zip、exe、观测数据一律不要传。
+- 引擎不打包：GREAT-PVT 为 GPLv3、Anubis 为 GPL、RTKLIB 属 GPL 系。本仓库只调用它们的命令行，不捆绑分发；否则整个分发包须按 GPL 开源。引擎请自行从官方获取并遵守各自协议。
+- 不带数据与凭据：仓库里没有观测数据、SP3 产品、`earthdata.txt` 等凭据文件，且已写进 `.gitignore`；CDDIS 账号走环境变量读取。
+- 无本机路径：写死的 `D:\` / `C:\Users\...` 等路径已清理为相对路径或环境变量。
+- 盲审注意：若论文仍在双盲评审，仓库作者信息可能暴露身份，建议匿名结束后再公开。
+- 公网不可逆：上传即公开，删除后也可能被缓存；打包好的大 zip、exe、观测数据一律不要传。
 
 ## 开源协议
 
@@ -70,10 +72,10 @@
 
 ## 交流与反馈
 
-- **Issues**：在本仓库 Issues 页公开提问或报告问题。
-- **Discussions**：在本仓库 Discussions 页像论坛一样发帖交流（已开启）。
+- Issues：在本仓库 Issues 页公开提问或报告问题。
+- Discussions：在本仓库 Discussions 页像论坛一样发帖交流（已开启）。
 - 想加 QQ 群 / 微信群，把群号补到 [USAGE.html](USAGE.html) 的"交流与联系"一节即可。
 
 ## 状态
 
-已整理并完成脱敏检查，推送到 GitHub：`zouzhouyyy/GNSS-Automation-Toolchain`（含三个子项目，以及中英双语的项目说明 `README.md` / `README_EN.md` 与单页使用文档 `USAGE.html` / `USAGE_EN.html`）。
+已整理并完成脱敏检查，推送到 GitHub：`zouzhouyyy/GNSS-Automation-Toolchain`（含三个子项目，以及中英双语的项目说明 `README.md` / `README_EN.md`、单页使用文档 `USAGE.html` / `USAGE_EN.html`、下载通道实测结论 `FINDINGS_20261207.html` / `FINDINGS_20261207_EN.html`）。
