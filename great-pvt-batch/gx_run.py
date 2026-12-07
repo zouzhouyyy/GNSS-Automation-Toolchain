@@ -38,11 +38,13 @@ LOG = os.path.join(BASE, "run.log")
 
 PKG = os.environ.get("GNSS_PVT_PKG", os.path.join(BASE, "GREAT-PVT工具箱"))
 SMALL = os.environ.get("GNSS_ANUBIS_PKG", os.path.join(BASE, "Anubis数据质量工具箱"))
-SAMPLE = os.path.join(PKG, "sample_data", "BJFS_2025080")
-SITE_LIST = os.path.join(SMALL, "源码", "Python分析代码", "stations_list.json")
+SAMPLE = os.environ.get("GNSS_SAMPLE", os.path.join(PKG, "sample_data", "BJFS_2025080"))
+SITE_LIST = os.environ.get("GNSS_SITE_LIST", os.path.join(SMALL, "源码", "Python分析代码", "stations_list.json"))
 
 MIN_FREE_GB = 3.0        # 磁盘余量守卫阈值
-YEAR, DOY = 2025, 80     # 与样例自带 IGS_orb.sp3 / IGS_clk.clk 同日，全球通用
+# 默认与样例自带 IGS_orb.sp3 / IGS_clk.clk 同日；换数据时用环境变量覆盖
+YEAR = int(os.environ.get("GNSS_YEAR", "2025"))
+DOY = int(os.environ.get("GNSS_DOY", "80"))
 
 PRIORITY = [
     "BJFS", "CHAN", "SHAO", "WUH2", "KUNM", "LHAZ", "URUM", "TWTF", "TCMS", "TNML",
