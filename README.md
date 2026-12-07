@@ -26,9 +26,9 @@
 
 一句话：它不是新的定位算法，而是把现有引擎组装成「能无人值守跑大批量实验」的工程化工具。
 
-## 三个仓库
+## 三个子项目
 
-| 仓库 | 定位 | 依赖引擎 |
+| 子项目 | 定位 | 依赖引擎 |
 |---|---|---|
 | [gnss-data-tools](gnss-data-tools/) | 数据获取与通用算法：多源下载、高度角/方位角计算、纯 Python SPP、画图 | 无（纯自研） |
 | [anubis-batch-qc](anubis-batch-qc/) | Anubis 质量检核自动化：批处理调度、报告解析、质量分级汇总、GUI | Anubis（GPL） |
@@ -58,7 +58,7 @@
 
 - 引擎不打包：GREAT-PVT 为 GPLv3、Anubis 为 GPL、RTKLIB 属 GPL 系。本仓库只调用它们的命令行，不捆绑分发；否则整个分发包须按 GPL 开源。引擎请自行从官方获取并遵守各自协议。
 - 不带数据与凭据：仓库里没有观测数据、SP3 产品、`earthdata.txt` 等凭据文件，且已写进 `.gitignore`；CDDIS 账号走环境变量读取。
-- 无本机路径：写死的 `D:\` / `C:\Users\...` 等路径已清理为相对路径或环境变量。
+- 无本机路径：写死的 `D:\` / `C:\Users\...` 等路径已清理为相对路径或环境变量；少数历史默认值（如样例测站 `BJFS_2025080`、年份 2025/DOY 80）在 `gx_run.py` / `gx_worker.py` 中保留，可用 `GNSS_SAMPLE` / `GNSS_YEAR` / `GNSS_DOY` 覆盖。
 - 盲审注意：若论文仍在双盲评审，仓库作者信息可能暴露身份，建议匿名结束后再公开。
 - 公网不可逆：上传即公开，删除后也可能被缓存；打包好的大 zip、exe、观测数据一律不要传。
 
@@ -68,14 +68,13 @@
 
 ## 运行配置
 
-各仓库代码均无写死的本机路径，默认相对脚本目录运行。需要指向自己的工程目录时，用环境变量覆盖（如 `GNSS_BASE`、`GNSS_PVT_PKG`、`GNSS_ANUBIS_PKG`、`GNSS_ASSETS`、`ANUBIS_EXE` 等），详见各仓库 README。
+各子项目默认相对脚本目录运行。需要指向自己的工程目录时，用环境变量覆盖（如 `GNSS_BASE`、`GNSS_PVT_PKG`、`GNSS_ANUBIS_PKG`、`GNSS_ASSETS`、`ANUBIS_EXE` 等）；只依赖标准库，绘图脚本另需 `matplotlib`（见根目录 `requirements.txt`）。完整变量表见 [USAGE.html](USAGE.html#env) 与各子项目 README。
 
 ## 交流与反馈
 
 - Issues：在本仓库 Issues 页公开提问或报告问题。
 - Discussions：在本仓库 Discussions 页像论坛一样发帖交流（已开启）。
-- 想加 QQ 群 / 微信群，把群号补到 [USAGE.html](USAGE.html) 的"交流与联系"一节即可。
 
 ## 状态
 
-已整理并完成脱敏检查，推送到 GitHub：`zouzhouyyy/GNSS-Automation-Toolchain`（含三个子项目，以及中英双语的项目说明 `README.md` / `README_EN.md`、单页使用文档 `USAGE.html` / `USAGE_EN.html`、下载通道实测结论 `FINDINGS_20261207.html` / `FINDINGS_20261207_EN.html`）。
+已整理并完成脱敏检查，推送到 GitHub：`zouzhouyyy/GNSS-Automation-Toolchain`。使用与依赖见上方文档链接。
