@@ -6,17 +6,19 @@
 [![Python](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
 [![Chinese](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-Chinese-red.svg)](README.md)
 
-> **Full user guide:** [USAGE_EN.html](USAGE_EN.html) (self-contained single page, open directly in a browser) &middot; [&#20013;&#25991;&#29256; Chinese guide](USAGE.html)
+> Full user guide: [USAGE_EN.html](USAGE_EN.html) (self-contained single page, open directly in a browser) / [Chinese guide](USAGE.html)
+>
+> Download-channel findings (2026-12-07): [FINDINGS_20261207_EN.html](FINDINGS_20261207_EN.html) / [Chinese](FINDINGS_20261207.html) - measured results and working options for CDDIS / Wuhan IGS / GitHub download paths.
 
 ## What is this?
 
-In GNSS precise point positioning (PPP) or data-quality analysis, a single experiment often means processing hundreds of stations over dozens of days, comparing accuracy across constellation combinations &mdash; downloading, editing configs, running solutions, checking quality and plotting, all by hand. Slow, error-prone, and starting from scratch whenever a run breaks.
+In GNSS precise point positioning (PPP) or data-quality analysis, a single experiment often means processing hundreds of stations over dozens of days, comparing accuracy across constellation combinations - downloading, editing configs, running solutions, checking quality and plotting, all by hand. Slow, error-prone, and starting from scratch whenever a run breaks.
 
 This toolchain solves exactly that:
 
-- **Who it's for**: researchers and graduate students working on GNSS PPP, multi-constellation positioning, and observation-data quality analysis.
-- **What it solves**: automates the whole flow "download data &rarr; batch solve &rarr; quality control &rarr; plot results", with checkpoint resume.
-- **How**: scheduling, parsing, downloading, plotting and GUIs are all self-developed; the solving core uses mature open-source engines invoked as command-line child processes.
+- Who it's for: researchers and graduate students working on GNSS PPP, multi-constellation positioning, and observation-data quality analysis.
+- What it solves: automates the whole flow "download data -> batch solve -> quality control -> plot results", with checkpoint resume.
+- How: scheduling, parsing, downloading, plotting and GUIs are all self-developed; the solving core uses mature open-source engines invoked as command-line child processes.
 
 In one line: it is not a new positioning algorithm, but an engineering toolchain that assembles existing engines into something that runs large batch experiments unattended.
 
@@ -24,7 +26,7 @@ In one line: it is not a new positioning algorithm, but an engineering toolchain
 
 | Repository | Role | Engine dependency |
 |---|---|---|
-| [gnss-data-tools](gnss-data-tools/) | Data acquisition &amp; general algorithms: multi-source download, elevation/azimuth, pure-Python SPP, plotting | None (fully self-developed) |
+| [gnss-data-tools](gnss-data-tools/) | Data acquisition & general algorithms: multi-source download, elevation/azimuth, pure-Python SPP, plotting | None (fully self-developed) |
 | [anubis-batch-qc](anubis-batch-qc/) | Anubis QC automation: batch scheduling, report parsing, quality grading, GUI | Anubis (GPL) |
 | [great-pvt-batch](great-pvt-batch/) | Processing pipeline: controller/worker, checkpoint resume, solving GUI, result analysis | GREAT-PVT, RTKLIB |
 
@@ -38,7 +40,7 @@ Data acquisition & algorithms   gnss-data-tools    <- self-developed, usable by 
         +-- Processing scheduler great-pvt-batch   --calls--> GREAT-PVT / RTKLIB
 ```
 
-All three layers share the download and algorithm modules in `gnss-data-tools`. Upper layers invoke GPL engines as command-line child processes &mdash; independent program collaboration, **not a GPL derivative work**.
+All three layers share the download and algorithm modules in `gnss-data-tools`. Upper layers invoke GPL engines as command-line child processes - independent program collaboration, **not a GPL derivative work**.
 
 ## Key capabilities
 
@@ -50,15 +52,15 @@ All three layers share the download and algorithm modules in `gnss-data-tools`. 
 
 ## Important notes
 
-- **No engines bundled**: GREAT-PVT is GPLv3, Anubis is GPL, RTKLIB is GPL-family. This repository only calls their command lines and does not bundle or redistribute them (otherwise the whole distribution would have to be GPL-licensed). Obtain engines from official channels and comply with their licenses.
-- **No data or credentials**: no observation data, SP3 products or `earthdata.txt`-style files are included; they are listed in `.gitignore`. CDDIS accounts are read from environment variables.
-- **No local paths**: hardcoded `D:\` / `C:\Users\...` paths have been replaced with relative paths or environment variables.
-- **Double-blind review**: if your paper is still under blind review, repository author information may reveal your identity &mdash; consider delaying publication until review ends.
-- **Public posting is irreversible**: once uploaded, content may remain cached after deletion. Never upload observation data, large binaries or credentials.
+- No engines bundled: GREAT-PVT is GPLv3, Anubis is GPL, RTKLIB is GPL-family. This repository only calls their command lines and does not bundle or redistribute them (otherwise the whole distribution would have to be GPL-licensed). Obtain engines from official channels and comply with their licenses.
+- No data or credentials: no observation data, SP3 products or `earthdata.txt`-style files are included; they are listed in `.gitignore`. CDDIS accounts are read from environment variables.
+- No local paths: hardcoded `D:\` / `C:\Users\...` paths have been replaced with relative paths or environment variables.
+- Double-blind review: if your paper is still under blind review, repository author information may reveal your identity - consider delaying publication until review ends.
+- Public posting is irreversible: once uploaded, content may remain cached after deletion. Never upload observation data, large binaries or credentials.
 
 ## License
 
-All self-developed code is licensed under **MIT**; see each subdirectory's `LICENSE`. Third-party engines and data sources follow their own terms. See the [Terms &amp; disclaimers section in USAGE_EN.html](USAGE_EN.html#terms) for the full non-infringement statement.
+All self-developed code is licensed under **MIT**; see each subdirectory's `LICENSE`. Third-party engines and data sources follow their own terms. See the [Terms & disclaimers section in USAGE_EN.html](USAGE_EN.html#terms) for the full non-infringement statement.
 
 ## Configuration
 
@@ -66,10 +68,10 @@ Code in all repositories has no hardcoded local paths and runs relative to the s
 
 ## Contact & feedback
 
-- **Issues**: ask questions or report problems publicly on the Issues page.
-- **Discussions**: post like a forum on the Discussions page (enabled).
+- Issues: ask questions or report problems publicly on the Issues page.
+- Discussions: post like a forum on the Discussions page (enabled).
 - A QQ / WeChat group can be added once created by the owner; otherwise Discussions is sufficient.
 
 ## Status
 
-Organized, sanitized and leak-checked, published at `zouzhouyyy/GNSS-Automation-Toolchain` (three subprojects and two self-contained HTML guides: Chinese and English).
+Organized, sanitized and leak-checked, published at `zouzhouyyy/GNSS-Automation-Toolchain` (three subprojects, bilingual project docs `README.md` / `README_EN.md`, single-page user guides `USAGE.html` / `USAGE_EN.html`, and download-channel findings `FINDINGS_20261207.html` / `FINDINGS_20261207_EN.html`).
