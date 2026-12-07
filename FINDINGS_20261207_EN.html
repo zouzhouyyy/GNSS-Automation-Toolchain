@@ -143,7 +143,7 @@
 
 <h2><span class="num">1</span>CDDIS Archive Check</h2>
 
-<p>Probe only, no download. <code>check_archive.py</code> sends a small Range request for the first 1024 bytes; HTTP 200 with non-HTML content counts as archived.</p>
+<p>Probe only, no download: a small Range request for the first 1024 bytes; HTTP 200 with non-HTML content counts as archived.</p>
 
 <table>
   <thead>
@@ -324,35 +324,11 @@ PUT https://api.github.com/repos/zouzhouyyy/GNSS-Automation-Toolchain/contents/&
   </tbody>
 </table>
 
-<h2><span class="num">6</span>Layout Pitfalls When Exporting to PDF</h2>
+<h2><span class="num">6</span>Reproduction and Artifacts</h2>
 
-<table>
-  <thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
-  <tbody>
-    <tr><td>PDF comes out 216 x 279 mm</td><td>Chrome headless printing defaults to Letter</td><td>Add <code>@page{size:A4;margin:16mm}</code> in CSS</td></tr>
-    <tr><td>Report script raises <code>ValueError</code></td><td><code>100%</code> in CSS is treated as a format placeholder</td><td>When building HTML with <code>%</code>, write CSS percent signs as <code>%%</code></td></tr>
-    <tr><td>Heading stranded at page bottom, figure on next page</td><td>No pagination constraint</td><td>Add <code>break-before:page</code> to the section and <code>break-after:avoid</code> to headings</td></tr>
-    <tr><td>Figures duplicated after a rerun</td><td>Embed script has no idempotency guard</td><td>Remove the old block by marker before inserting</td></tr>
-  </tbody>
-</table>
+<p>These findings came from a one-off set of diagnostic scripts: archive probing (read the first 1 KB to confirm existence), IPv4 whole-file fetch, per-day batch QC, report assembly and plotting. Those scripts are <b>not</b> shipped with this repository. To reproduce, rewrite them from the parameters and decision logic in sections 4.1 / 4.2 - only three things matter: <b>force IPv4</b>, <b>fetch the whole file in one request</b>, and <b>take ephemerides from the Wuhan FTP</b>.</p>
 
-<p>Final PDF: 6 pages, 210 x 297 mm, 494 KB, one figure per page.</p>
-
-<h2><span class="num">7</span>Scripts and Artifacts for Reproduction</h2>
-
-<table>
-  <thead><tr><th>File</th><th>Purpose</th></tr></thead>
-  <tbody>
-    <tr><td><code>check_archive.py</code></td><td>CDDIS archive probe, reads only the first 1 KB, writes nothing</td></tr>
-    <tr><td><code>fetch_final.py</code></td><td>Observations via IPv4 whole-file GET, ephemerides via Wuhan FTP</td></tr>
-    <tr><td><code>qc_batch.py</code></td><td>Batch QC over the six station-days, writes <code>qc_summary.json</code></td></tr>
-    <tr><td><code>build_report.py</code> / <code>embed_report.py</code></td><td>Build the HTML report and embed figures as base64</td></tr>
-    <tr><td><code>make_figures.py</code> / <code>make_figure_nature.py</code></td><td>Four standalone charts and the Nature three-panel figure</td></tr>
-    <tr><td><code>_diag_range.py</code> / <code>_diag_block.py</code> / <code>_diag_ipv4.py</code></td><td>Diagnostic scripts from this run, kept as reproduction evidence</td></tr>
-  </tbody>
-</table>
-
-<p>Raw data and QC intermediates live in <code>_raw/</code>, <code>_nav/</code>, <code>_qcwork/</code>; finished deliverables are archived under <code>03_Anubis质量系统/KITG_KIT3对比_20261203-05/</code>.</p>
+<p>Intermediate data, QC outputs and finished figures stay in the author's local working directory and are not part of this repository.</p>
 
 <div class="box key">
   <div class="t">Just follow this table next time</div>
@@ -370,7 +346,7 @@ PUT https://api.github.com/repos/zouzhouyyy/GNSS-Automation-Toolchain/contents/&
 
 <footer>
   <p>Compiled from measurements taken on 2026-12-07. Every number comes from script output or file verification; nothing is estimated.</p>
-  <p>Repository: <a href="https://github.com/zouzhouyyy/GNSS-Automation-Toolchain">zouzhouyyy/GNSS-Automation-Toolchain</a> | Local copy: <code>05_自研代码与Skills/下载通道实测_20261207/</code></p>
+  <p>Repository: <a href="https://github.com/zouzhouyyy/GNSS-Automation-Toolchain">zouzhouyyy/GNSS-Automation-Toolchain</a></p>
 </footer>
 
 </div>
