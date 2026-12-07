@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数据获取与下载通道 实测结论（2026-12-07）</title>
+<style>
+  :root{
+    --ink:#1a2332; --ink-2:#465568; --ink-3:#7a8899;
+    --line:#dfe5ec; --bg:#ffffff; --bg-2:#f5f8fb; --bg-3:#eef3f8;
+    --blue:#1f5f9e; --blue-2:#e8f1fa;
+    --red:#b3261e; --red-2:#fbeceb;
+    --green:#1e6b3f; --green-2:#e9f5ee;
+    --amber:#8a5a00; --amber-2:#fdf4e3;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:0 0 60px;
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+    color:var(--ink); background:var(--bg); line-height:1.72; font-size:15px;
+  }
+  .wrap{max-width:920px; margin:0 auto; padding:0 26px}
+
+  header{
+    border-bottom:3px solid var(--blue);
+    padding:42px 0 26px; margin-bottom:34px;
+  }
+  .kicker{color:var(--blue); font-size:12.5px; letter-spacing:.12em; font-weight:700; margin-bottom:10px}
+  h1{font-size:29px; line-height:1.35; margin:0 0 12px; font-weight:700; letter-spacing:-.01em}
+  .sub{color:var(--ink-2); font-size:15px; margin:0 0 18px}
+  .meta{display:flex; flex-wrap:wrap; gap:10px 26px; font-size:12.5px; color:var(--ink-3)}
+  .meta b{color:var(--ink-2); font-weight:600}
+
+  h2{
+    font-size:20px; margin:46px 0 16px; padding-bottom:9px;
+    border-bottom:1px solid var(--line); font-weight:700;
+  }
+  h2 .num{color:var(--blue); margin-right:9px; font-variant-numeric:tabular-nums}
+  h3{font-size:15.5px; margin:26px 0 9px; color:var(--ink); font-weight:700}
+  p{margin:0 0 13px}
+  ul,ol{margin:0 0 14px; padding-left:22px}
+  li{margin-bottom:7px}
+  code{
+    font-family:Consolas,"Cascadia Mono",Menlo,monospace; font-size:13px;
+    background:var(--bg-3); padding:1.5px 5px; border-radius:3px; color:#0f3d66;
+    word-break:break-all;
+  }
+  a{color:var(--blue); text-decoration:none; border-bottom:1px solid #b9d3ea}
+  a:hover{border-bottom-color:var(--blue)}
+
+  /* 结论速览 */
+  .facts{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:22px 0 8px}
+  .fact{border:1px solid var(--line); border-left:4px solid var(--blue); border-radius:5px; padding:14px 16px; background:var(--bg-2)}
+  .fact.ok{border-left-color:var(--green)}
+  .fact.warn{border-left-color:var(--amber)}
+  .fact.bad{border-left-color:var(--red)}
+  .fact .lab{font-size:12px; color:var(--ink-3); letter-spacing:.05em; margin-bottom:5px}
+  .fact .val{font-size:17px; font-weight:700; margin-bottom:4px}
+  .fact .note{font-size:12.5px; color:var(--ink-2); line-height:1.55}
+
+  table{width:100%; border-collapse:collapse; margin:14px 0 16px; font-size:13.5px}
+  th,td{padding:9px 11px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top}
+  th{background:var(--bg-3); font-weight:700; font-size:12.5px; color:var(--ink-2); letter-spacing:.02em; white-space:nowrap}
+  td.num,th.num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+  tbody tr:hover{background:#fafcfe}
+  .hi{color:var(--red); font-weight:700}
+  .good{color:var(--green); font-weight:700}
+
+  .box{border:1px solid var(--line); background:var(--bg-2); border-radius:5px; padding:15px 18px; margin:16px 0}
+  .box .t{font-weight:700; margin-bottom:7px; font-size:14px}
+  .box.key{border-left:4px solid var(--blue); background:var(--blue-2); border-color:#c6ddf0}
+  .box.warn{border-left:4px solid var(--amber); background:var(--amber-2); border-color:#eddcb8}
+  .box.bad{border-left:4px solid var(--red); background:var(--red-2); border-color:#f2cfcc}
+  .box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+
+  pre{
+    background:#14202e; color:#dbe6f0; padding:14px 16px; border-radius:5px;
+    overflow-x:auto; font-family:Consolas,"Cascadia Mono",Menlo,monospace;
+    font-size:12.5px; line-height:1.62; margin:12px 0 16px;
+  }
+  pre code{background:none; color:inherit; padding:0}
+
+  .tag{display:inline-block; font-size:11.5px; padding:1.5px 7px; border-radius:3px; font-weight:700; white-space:nowrap}
+  .tag.ok{background:var(--green-2); color:var(--green)}
+  .tag.no{background:var(--red-2); color:var(--red)}
+  .tag.mid{background:var(--amber-2); color:var(--amber)}
+
+  footer{margin-top:52px; padding-top:18px; border-top:1px solid var(--line); font-size:12.5px; color:var(--ink-3)}
+  footer p{margin-bottom:6px}
+
+  @media (max-width:680px){
+    .facts{grid-template-columns:1fr}
+    h1{font-size:23px}
+    .wrap{padding:0 16px}
+  }
+  @media print{
+    body{font-size:11pt; padding:0}
+    .wrap{max-width:none; padding:0}
+    h2{break-after:avoid}
+    table,.box,pre{break-inside:avoid}
+    a{color:var(--ink); border:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">实测结论 . GNSS 数据链路</div>
+  <h1>数据获取与仓库下载通道</h1>
+  <p class="sub">KITG/KIT3 三天版补跑的两条取数路径，以及 GitHub 仓库在当前网络下的可下载性诊断</p>
+  <div class="meta">
+    <span><b>日期</b>　2026-12-07</span>
+    <span><b>数据范围</b>　DOY 337-339（2026-12-03 至 12-05）</span>
+    <span><b>站点</b>　KITG00UZB / KIT300UZB</span>
+    <span><b>仓库</b>　zouzhouyyy/GNSS-Automation-Toolchain</span>
+  </div>
+</header>
+
+<h2><span class="num">0</span>结论速览</h2>
+
+<div class="facts">
+  <div class="fact ok">
+    <div class="lab">CDDIS 归档状态</div>
+    <div class="val">4 / 4 已归档</div>
+    <div class="note">两站 DOY339 观测 + DOY338/339 广播星历，全部可探测到实体内容，无 404。</div>
+  </div>
+  <div class="fact ok">
+    <div class="lab">三天版质检</div>
+    <div class="val">6 个单天全部带星历</div>
+    <div class="note">KITG 均值 98.61%，KIT3 均值 86.51%，相差 12.10 个百分点。</div>
+  </div>
+  <div class="fact warn">
+    <div class="lab">KIT3 12-05 掉到 81.04%</div>
+    <div class="val">观测缺测，非设备退化</div>
+    <div class="note">10:42:30-12:27:00 中断 104.5 分钟，缺 208 个 30 s 历元。</div>
+  </div>
+  <div class="fact bad">
+    <div class="lab">GitHub 下载通道</div>
+    <div class="val">两通两不通</div>
+    <div class="note">ZIP / API 可用；raw 直链与 git clone 被网络层拦断。</div>
+  </div>
+</div>
+
+<h2><span class="num">1</span>CDDIS 归档检查</h2>
+
+<p>只做探测、未下载，用 <code>check_archive.py</code> 发 Range 小请求取前 1024 字节，HTTP 200 且内容非 HTML 即判为已归档。</p>
+
+<table>
+  <thead>
+    <tr><th>项目</th><th>文件名</th><th>路径（DOY）</th><th>状态</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>观测 KITG</td><td><code>KITG00UZB_R_20263390000_01D_30S_MO.crx.gz</code></td><td>2026/339</td><td><span class="tag ok">已归档</span></td></tr>
+    <tr><td>观测 KIT3</td><td><code>KIT300UZB_R_20263390000_01D_30S_MO.crx.gz</code></td><td>2026/339</td><td><span class="tag ok">已归档</span></td></tr>
+    <tr><td>星历 BRDC</td><td><code>BRDC00IGS_R_20263380000_01D_MN.rnx</code></td><td>2026/338</td><td><span class="tag ok">已归档</span></td></tr>
+    <tr><td>星历 BRDC</td><td><code>BRDC00IGS_R_20263390000_01D_MN.rnx</code></td><td>2026/339</td><td><span class="tag ok">已归档</span></td></tr>
+  </tbody>
+</table>
+
+<p>缺失项：无。查询失败：无。</p>
+
+<h2><span class="num">2</span>三天版质检结果</h2>
+
+<p>口径：30 s 采样、10° 截止高度角、排除 SBAS；每天配当天广播星历，六个单天全部成功解算。</p>
+
+<table>
+  <thead>
+    <tr><th>站点</th><th class="num">12-03（337）</th><th class="num">12-04（338）</th><th class="num">12-05（339）</th><th class="num">三天均值</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><b>KITG</b></td><td class="num good">98.58%</td><td class="num good">98.31%</td><td class="num good">98.95%</td><td class="num good">98.61%</td></tr>
+    <tr><td><b>KIT3</b></td><td class="num">88.10%</td><td class="num">90.40%</td><td class="num hi">81.04%</td><td class="num hi">86.51%</td></tr>
+    <tr><td>差值</td><td class="num">10.48</td><td class="num">7.91</td><td class="num">17.91</td><td class="num">12.10</td></tr>
+  </tbody>
+</table>
+
+<p>多路径方面 KIT3 在四个频点全面偏高（GPS L1：31.70 cm 对 KITG 20.70 cm，GLO G1 差距最大：47.13 cm 对 36.67 cm）；信噪比两站接近，说明差异不在信号强度，而在接收机与记录链路的处理。</p>
+
+<h2><span class="num">3</span>KIT3 12-05 低值的归因</h2>
+
+<p>结论：当天观测文件本身缺测，不是接收机性能退化。三条独立证据互相吻合。</p>
+
+<table>
+  <thead><tr><th>证据来源</th><th>观察值</th><th>推断</th></tr></thead>
+  <tbody>
+    <tr><td>RINEX 历元连续性</td><td>2672 / 2880 历元；<b>10:42:30 -> 12:27:00</b> 中断 6270 s（104.5 min）</td><td>单点断档，非全天均匀偏低</td></tr>
+    <tr><td>Anubis TOTSUM</td><td><code>Hours = 22.27 h</code>，<code>HavEp = 2672</code></td><td>24 h - 1.74 h，与断档时长严格对应</td></tr>
+    <tr><td>质量指标</td><td>GPS L1 多路径 30.5 -> 33.6 cm；SNR 40.07 -> 38.18 dB-Hz</td><td>与信号中断一致</td></tr>
+  </tbody>
+</table>
+
+<div class="box key">
+  <div class="t">决定性旁证</div>
+  <p>同址、同星历、同一天的 KITG 当天 <b>98.95% 是三天最高</b>。天气、电离层这类共因可以排除，问题出在 KIT3 那台接收机或它的记录链路。</p>
+</div>
+
+<p>因此报告中"KIT3 跟踪质量明显偏弱"的说法已改为"缺测导致完整率下降"，并在完整率图中标注了缺测时长、新增逐日完整率时序图，避免读者把单点断档误读为设备连续劣化。</p>
+
+<h2><span class="num">4</span>取数经验：两条路径与一次教训</h2>
+
+<h3>4.1 CDDIS 观测：强制 IPv4，整文件一次取</h3>
+
+<p>失败现象很反常：256 字节的 Range 请求秒回，8 KB 以上必超时或连接重置，且耗时 20 分钟无进展。</p>
+
+<p>根因是 DNS 把 <code>cddis.nasa.gov</code> 解析到 IPv6 地址并优先使用，而该 IPv6 路径不通。所有超时都是客户端在 IPv6 上耗尽的等待，与认证、限流、块大小都无关。强制 IPv4 后，6.3 MB 的观测文件一次 GET 完成。</p>
+
+<pre><code>_orig = socket.getaddrinfo
+def ipv4_only(host, port, family=0, *a, **kw):
+    return [x for x in _orig(host, port, socket.AF_INET, *a, **kw)]
+socket.getaddrinfo = ipv4_only</code></pre>
+
+<div class="box warn">
+  <div class="t">不要分块</div>
+  <p>按 512 KB、64 KB、256 B 分块都试过：块越小越稳，但 6 MB 文件按 256 B 需要 2.4 万次请求，不可行。另外每块新建 opener 会重走一次 Earthdata 登录，直接把认证端限流打爆。强制 IPv4 之后，分块这套技巧完全不需要。</p>
+</div>
+
+<h3>4.2 IGS 星历：走武汉大学 FTP</h3>
+
+<p>星历不必从 CDDIS 取。<code>igs.gnsswhu.cn</code> 的 FTP 匿名访问不限流，DOY338/339 的 RINEX3 多系统星历都在，秒级取回。这条路来自 400 测站时期的老脚本，不是新发现的。</p>
+
+<table>
+  <thead><tr><th>用途</th><th>通道</th><th>结果</th></tr></thead>
+  <tbody>
+    <tr><td>广播星历 338/339</td><td><code>ftp://igs.gnsswhu.cn/pub/gps/data/daily/2026/brdc/</code></td><td><span class="tag ok">可用</span></td></tr>
+    <tr><td>CDDIS 观测</td><td>Python opener + 强制 IPv4 + 单次 GET</td><td><span class="tag ok">可用</span></td></tr>
+    <tr><td>其余 IGS 镜像</td><td><code>igs.ign.fr</code>、<code>igs.bkg.bund.de</code></td><td><span class="tag mid">未采用</span></td></tr>
+  </tbody>
+</table>
+
+<h3>4.3 教训：先翻历史脚本，再自己试</h3>
+
+<p>这次在网络上自己试了一小时，全部失败：urllib 整文件、curl 各认证组合、Range 分块、断点续传、镜像探测，逐条撞墙。翻出两份老脚本后，答案就在里面----<code>great_pvt_fetch.py</code> 写着星历走武大 FTP，<code>ppp_refetch_2026.py</code> 写着 FTP 断点续跑加 gzip 校验的范式。照着做，4 份文件数分钟取齐。连 IPv4 这个根因，也是读老脚本时才注意到 DNS 有 IPv6 坑。</p>
+
+<div class="box bad">
+  <div class="t">试错成本对照</div>
+  <table style="margin:0">
+    <thead><tr><th>尝试</th><th>结果</th></tr></thead>
+    <tbody>
+      <tr><td>Python urllib 整文件 GET</td><td>读超时，20 分钟无进展</td></tr>
+      <tr><td>curl 无认证 / 带 Basic 头</td><td>前者取回 HTML 登录页，后者超时</td></tr>
+      <tr><td>Range 512 KB / 64 KB 分块</td><td>前几块成功，随后连续重置</td></tr>
+      <tr><td>256 B 极小块</td><td>稳定但需 2.4 万次请求，不可行</td></tr>
+      <tr><td>非 CDDIS 镜像探测</td><td>域名写错，DNS 全失败</td></tr>
+      <tr><td><b>强制 IPv4 整文件</b></td><td><b>一次成功</b></td></tr>
+      <tr><td><b>武大 FTP 取星历</b></td><td><b>秒级成功</b></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2><span class="num">5</span>GitHub 仓库可下载性诊断</h2>
+
+<h3>5.1 仓库自身状态：健康</h3>
+
+<table>
+  <thead><tr><th>项目</th><th>实测值</th></tr></thead>
+  <tbody>
+    <tr><td>分支</td><td><code>main</code>，提交 <code>845093b</code></td></tr>
+    <tr><td>体积</td><td>37 个文件，1.22 MB（ZIP 传输 424 KB）</td></tr>
+    <tr><td>ZIP 完整性</td><td>42 个条目，<code>testzip()</code> 无坏文件</td></tr>
+    <tr><td>Python 脚本</td><td>23 个全部通过语法编译检查</td></tr>
+    <tr><td>Release</td><td>无，只能下源码，没有打包好的可执行文件</td></tr>
+    <tr><td>子项目</td><td>gnss-data-tools / anubis-batch-qc / great-pvt-batch 齐全</td></tr>
+  </tbody>
+</table>
+
+<h3>5.2 四层诊断：问题在网络层，不在仓库</h3>
+
+<table>
+  <thead>
+    <tr><th>域名</th><th>TCP / TLS</th><th>HTTP 请求</th><th>判断</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>raw.githubusercontent.com</code><br><span style="font-size:12px;color:var(--ink-3)">185.199.108-111.133</span></td>
+      <td>0.2 s 连接重置</td><td>--</td>
+      <td><span class="tag no">整段被拦在 TCP 层</span></td>
+    </tr>
+    <tr>
+      <td><code>github.com:443</code></td>
+      <td>TLS 握手 0.3 s 通</td><td>connect=0，21 s 超时</td>
+      <td><span class="tag no">HTTP 层域名过滤</span></td>
+    </tr>
+    <tr>
+      <td><code>api.github.com</code></td><td>通</td><td>HTTP 200</td>
+      <td><span class="tag ok">可用</span></td>
+    </tr>
+    <tr>
+      <td><code>codeload.github.com</code></td><td>通</td><td>HTTP 200</td>
+      <td><span class="tag ok">可用</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code>git clone</code> 试过四种配置：Schannel 关闭证书吊销检查、openssl 后端、强制 HTTP/1.1、跳过证书验证，全部停在 <code>Failed to connect to github.com:443</code>。因为裸 TLS 能通、HTTP 请求不通，卡点在应用层的域名过滤，改 git 参数没有意义。</p>
+
+<div class="box key">
+  <div class="t">这不是新故障</div>
+  <p>历史会话索引里早有记录："raw.githubusercontent.com 不可达""ghproxy.net + 原 URL 可用"。也就是说这条路此前就不通，只是没人系统验证过。</p>
+</div>
+
+<h3>5.3 当前可用的四条路</h3>
+
+<pre><code># 1. 整仓库（等价于网页 Download ZIP）
+curl -L -o repo.zip \
+  https://codeload.github.com/zouzhouyyy/GNSS-Automation-Toolchain/zip/refs/heads/main
+
+# 2. 单文件（raw 加代理前缀）
+curl -L -o README.md \
+  https://ghproxy.net/https://raw.githubusercontent.com/zouzhouyyy/GNSS-Automation-Toolchain/main/README.md
+
+# 3. 列文件树 + 逐文件取（API 通道）
+https://api.github.com/repos/zouzhouyyy/GNSS-Automation-Toolchain/git/trees/main?recursive=1
+
+# 4. 写入仓库（API 通道，需授权连接器或 token）
+PUT https://api.github.com/repos/zouzhouyyy/GNSS-Automation-Toolchain/contents/&lt;path&gt;</code></pre>
+
+<table>
+  <thead><tr><th>通道</th><th>状态</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td><code>ghproxy.net</code> / <code>gh-proxy.com</code></td><td><span class="tag ok">可用</span></td><td>代理 raw 单文件，实测 5 个文件字节数与 API 记录逐一吻合</td></tr>
+    <tr><td><code>ghfast.top</code> / <code>mirror.ghproxy.com</code></td><td><span class="tag no">不可用</span></td><td>同批测试失败</td></tr>
+    <tr><td><code>git clone</code></td><td><span class="tag no">不可用</span></td><td>网络层拦截，换配置无效</td></tr>
+    <tr><td>浏览器打开仓库页</td><td><span class="tag mid">视网络而定</span></td><td>与 <code>github.com</code> 同域，当前环境不可靠</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="num">6</span>排版踩坑（转 PDF 时）</h2>
+
+<table>
+  <thead><tr><th>现象</th><th>原因</th><th>处理</th></tr></thead>
+  <tbody>
+    <tr><td>PDF 是 216x279 mm</td><td>Chrome 无头打印默认用 Letter</td><td>CSS 写 <code>@page{size:A4;margin:16mm}</code> 才生效</td></tr>
+    <tr><td>报告生成脚本报 <code>ValueError</code></td><td>CSS 里的 <code>100%</code> 被当成格式化占位符</td><td>用 <code>%</code> 拼 HTML 时，CSS 百分号写成 <code>%%</code></td></tr>
+    <tr><td>标题孤零零挂在页底，图在下一页</td><td>分页未约束</td><td>给该节加 <code>break-before:page</code>，标题加 <code>break-after:avoid</code></td></tr>
+    <tr><td>重跑后图重复出现</td><td>内嵌脚本无幂等保护</td><td>插入前先按标记清除旧块</td></tr>
+  </tbody>
+</table>
+
+<p>最终 PDF：6 页、210x297 mm、494 KB，两张图各占一页。</p>
+
+<h2><span class="num">7</span>可复现的脚本与产物</h2>
+
+<table>
+  <thead><tr><th>文件</th><th>作用</th></tr></thead>
+  <tbody>
+    <tr><td><code>check_archive.py</code></td><td>CDDIS 归档探测，只取前 1 KB，不落盘</td></tr>
+    <tr><td><code>fetch_final.py</code></td><td>观测走 IPv4 整文件 GET，星历走武大 FTP</td></tr>
+    <tr><td><code>qc_batch.py</code></td><td>六个单天批量质检，输出 <code>qc_summary.json</code></td></tr>
+    <tr><td><code>build_report.py</code> / <code>embed_report.py</code></td><td>生成 HTML 报告并 base64 内嵌图表</td></tr>
+    <tr><td><code>make_figures.py</code> / <code>make_figure_nature.py</code></td><td>四张单图与 Nature 三面板图</td></tr>
+    <tr><td><code>_diag_range.py</code> / <code>_diag_block.py</code> / <code>_diag_ipv4.py</code></td><td>本次诊断脚本，保留作复现证据</td></tr>
+  </tbody>
+</table>
+
+<p>数据与质检中间产物在 <code>_raw/</code>、<code>_nav/</code>、<code>_qcwork/</code>；成品归档在 <code>03_Anubis质量系统/KITG_KIT3对比_20261203-05/</code>。</p>
+
+<div class="box key">
+  <div class="t">下次直接照这张表做</div>
+  <table style="margin:0">
+    <tbody>
+      <tr><td>CDDIS 观测或产品</td><td>强制 IPv4 + 单次整文件 GET，不要分块</td></tr>
+      <tr><td>IGS 广播星历</td><td><code>igs.gnsswhu.cn</code> FTP 优先</td></tr>
+      <tr><td>GitHub 整仓库</td><td><code>codeload</code> ZIP</td></tr>
+      <tr><td>GitHub 单文件</td><td><code>https://ghproxy.net/</code> + 原始 raw 地址</td></tr>
+      <tr><td>GitHub 写入</td><td>API 通道（连接器或 token）</td></tr>
+      <tr><td>技术卡点</td><td>先翻历史脚本与索引，再考虑自己试</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<footer>
+  <p>本文档由 2026-12-07 的实测结果整理，所有数值来自脚本输出与文件核对，未做估算。</p>
+  <p>仓库：<a href="https://github.com/zouzhouyyy/GNSS-Automation-Toolchain">zouzhouyyy/GNSS-Automation-Toolchain</a>　.　本地副本：<code>05_自研代码与Skills/下载通道实测_20261207/</code></p>
+</footer>
+
+</div>
+</body>
+</html>
