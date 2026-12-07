@@ -38,4 +38,4 @@ python 数据获取助手.py                          # 打开下载 GUI
 
 ## 协议
 
-MIT。详见 [LICENSE](LICENSE)。
+PolyForm Noncommercial 1.0.0——**允许非商业使用，禁止商业使用与售卖**。详见 [LICENSE](LICENSE)。
