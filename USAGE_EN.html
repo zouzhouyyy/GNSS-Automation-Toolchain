@@ -197,3 +197,54 @@ python GREAT_PVT启动器.py           # open the processing GUI</code></pre>
 python pyrtk_spp_run.py --help     # pure-Python single point positioning
 python 数据获取助手.py              # open the download GUI</code></pre>
     <div class="warn"><b>CDDIS credentials</b>: <code>cddis_mirror.py</code> reads your NASA Earthdata account from environment variables <code>CDDIS_USER</code> / <code>CDDIS_PASS</code>; you may also write an <code>earthdata.txt</code> file (path via <code>CDDIS_CRED_FILE</code>). That file is in <code>.gitignore</code> &mdash; <b>do not commit it</b>. The account is yours; you are responsible for keeping it safe.</div>
+    <p style="color:var(--muted);font-size:.88rem">Data sources: public archives including BKG, Wuhan University IGS center and NASA CDDIS; comply with each source's terms. Self-developed code license: MIT.</p>
+  </div>
+</section>
+
+<section id="qc">
+  <h2>&#9313; anubis-batch-qc &middot; batch quality control with Anubis</h2>
+  <div class="card">
+    <p>Anubis is great for a single check, but dozens or hundreds of stations need someone to run them in batch and aggregate the reports &mdash; that is the gap this tool fills. It contains only self-developed scheduling / parsing / aggregation code, calling Anubis on the command line and parsing its <code>.xtr</code> text reports.</p>
+    <table>
+      <tr><th>File</th><th>What it does for you</th></tr>
+      <tr><td><code>Anubis质量检测GUI.py</code></td><td>GUI with four tabs: single-station processing / quality preview / report viewing / batch processing; outputs sky plots, multipath, elevation distribution and other quality plots</td></tr>
+      <tr><td><code>batch_qc.py</code></td><td>Batch QC scheduler: scan observation and navigation files, pair by date, prepare inputs, call Anubis station by station</td></tr>
+      <tr><td><code>anubis_qc.py</code></td><td><code>.xtr</code> report parser: extract quality metric sections, aggregate multiple reports to CSV, generate quality plots; handles non-ASCII paths and GLONASS bias headers</td></tr>
+      <tr><td><code>qc_summary.py</code></td><td>Quality grading and aggregation: per-system metrics, completeness / cycle-slip / multipath rates, and a self-contained HTML report with embedded images</td></tr>
+    </table>
+    <pre><code>python Anubis质量检测GUI.py     # open the GUI
+python batch_qc.py --help       # see batch QC options</code></pre>
+    <p>In the GUI, first point to your <code>Anubis.exe</code> in settings. Batch outputs: per-station metric tables, multi-station comparison plots, quality grading statistics and a self-contained HTML report.</p>
+    <div class="note"><b>No hardcoded paths</b>: use <code>ANUBIS_EXE</code> for the Anubis binary, <code>GNSS_ANALYSIS_CODE</code> for the analysis code directory, and <code>ANUBIS_DIAG_FILE</code> for diagnostic output; if unset, it searches relative directories automatically.</div>
+    <p style="color:var(--muted);font-size:.88rem">Dependencies: Python 3 + matplotlib, Anubis CLI (bring your own). Self-developed code license: MIT.</p>
+  </div>
+</section>
+
+<section id="pvt">
+  <h2>&#9314; great-pvt-batch &middot; batch processing pipeline</h2>
+  <div class="card">
+    <p>The engine only processes one station; this tool handles "how to finish hundreds of stations unattended and resume after an interruption". It contains only self-developed scheduling and analysis code &mdash; no processing engine binaries.</p>
+    <table>
+      <tr><th>File</th><th>What it does for you</th></tr>
+      <tr><td><code>gx_run.py</code></td><td>Main controller: task batching, concurrent scheduling, checkpoint resume, atomic writes, disk-space guard, summary reports</td></tr>
+      <tr><td><code>gx_worker.py</code></td><td>Worker unit: full flow for one station/day &mdash; download &rarr; pick ephemeris &rarr; identify constellation &rarr; generate config &rarr; call solver &rarr; parse result &rarr; quality metrics</td></tr>
+      <tr><td><code>gx_recover.py</code></td><td>Recovery of failed tasks</td></tr>
+      <tr><td><code>_monitor.py</code></td><td>Inspection: progress, coverage, process liveness (monitor only, no control)</td></tr>
+      <tr><td><code>GREAT_PVT启动器.py</code></td><td>Processing GUI: choose main program / data / config, one-click solve, log echo, result plotting</td></tr>
+      <tr><td><code>rtklib_batch.py</code></td><td>RTKLIB mode: environment self-check, batch runs, unified result archiving</td></tr>
+      <tr><td><code>rtklib_tools.py</code></td><td>RTKLIB CLI wrappers (rnx2rtkp / convbin / str2str as child processes)</td></tr>
+      <tr><td><code>ppp_analysis.py</code></td><td>FLT result parsing, PPP convergence and accuracy metrics with plots</td></tr>
+      <tr><td><code>ppp_truth.py</code></td><td>Truth download (IGb20 / EPN daily solutions), velocity reduction and external-accuracy comparison</td></tr>
+      <tr><td><code>site_result_summary.py</code></td><td>Dual-software (GREAT/RTKLIB) result archiving, truth comparison, overview page</td></tr>
+    </table>
+    <h3>Core mechanisms you will use</h3>
+    <ul>
+      <li><b>Checkpoint resume</b>: tasks are persisted by "station + day-of-year + combination" as a unique key; reruns skip completed tasks &mdash; next day you only fill in what is left.</li>
+      <li><b>Atomic writes</b>: results are written to a temp file then <code>os.replace</code>d, so what is on disk is always complete, never a half-written file.</li>
+      <li><b>Disk guard</b>: free space is checked before dispatching work and it stops early below a threshold; shared assets exist in one global copy, never duplicated per station, saving space.</li>
+    </ul>
+    <pre><code>python gx_run.py --total 400 --batch 100 --workers 8   # batch solve (configure engines and data first)
+python gx_run.py --setup-only                          # prepare shared assets only
+python gx_run.py --report-only                         # build summary from existing csv only
+python GREAT_PVT启动器.py                              # open the processing GUI</code></pre>
+    <h3>Interface preview</h3>
