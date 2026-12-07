@@ -1,18 +1,15 @@
-# GNSS 自动化工具链（开源仓库集）
+# GNSS 自动化工具链
+
+把 GREAT-PVT / Anubis / RTKLIB 串成一条能无人值守跑几百个测站的 GNSS PPP 与质量分析流水线。
 
 > An unattended batch-processing pipeline for GNSS PPP & quality analysis — chaining GREAT-PVT / Anubis / RTKLIB over hundreds of stations with checkpoint resume.
->
-> 把 GREAT-PVT / Anubis / RTKLIB 串成一条能无人值守跑几百个测站的自动化流水线。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](great-pvt-batch/LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
-[![English](https://img.shields.io/badge/English-Documentation-blue.svg)](README_EN.md)
+[![English](https://img.shields.io/badge/English-README-blue.svg)](README_EN.md)
 
-> 完整使用文档（图文/单页 HTML）：[中文版 USAGE.html](USAGE.html) · [English USAGE_EN.html](USAGE_EN.html) —— 自包含，含界面预览、文件清单、命令示例与环境变量速查，直接用浏览器打开即可。
->
-> 下载通道实测结论（2026-12-07）：[中文版 FINDINGS_20261207.html](FINDINGS_20261207.html) · [English FINDINGS_20261207_EN.html](FINDINGS_20261207_EN.html) —— CDDIS / 武大 IGS / GitHub 各下载通道实测结论与可行方案。
->
-> Project overview in English: [README_EN.md](README_EN.md)
+**文档**：[使用说明 USAGE.html](USAGE.html) · [English](USAGE_EN.html) —— 单页自包含，含界面预览、文件清单、命令示例与环境变量表
+**下载通道实测**：[FINDINGS_20261207.html](FINDINGS_20261207.html) · [English](FINDINGS_20261207_EN.html) —— CDDIS / 武大 IGS / GitHub 各通道的可用性结论
 
 ## 这是干嘛的
 
@@ -54,27 +51,21 @@
 - 多源数据下载：BKG / 武大 IGS / NASA CDDIS 三源冗余、自动 Hatanaka 解压
 - 纯 Python 单点定位引擎与卫星高度角/方位角计算（零外部引擎依赖）
 
-## 注意事项
+## 协议与合规
 
-- 引擎不打包：GREAT-PVT 为 GPLv3、Anubis 为 GPL、RTKLIB 属 GPL 系。本仓库只调用它们的命令行，不捆绑分发；否则整个分发包须按 GPL 开源。引擎请自行从官方获取并遵守各自协议。
-- 不带数据与凭据：仓库里没有观测数据、SP3 产品、`earthdata.txt` 等凭据文件，且已写进 `.gitignore`；CDDIS 账号走环境变量读取。
-- 无本机路径：写死的 `D:\` / `C:\Users\...` 等路径已清理为相对路径或环境变量；少数历史默认值（如样例测站 `BJFS_2025080`、年份 2025/DOY 80）在 `gx_run.py` / `gx_worker.py` 中保留，可用 `GNSS_SAMPLE` / `GNSS_YEAR` / `GNSS_DOY` 覆盖。
-- 盲审注意：若论文仍在双盲评审，仓库作者信息可能暴露身份，建议匿名结束后再公开。
-- 公网不可逆：上传即公开，删除后也可能被缓存；打包好的大 zip、exe、观测数据一律不要传。
+**自研代码为 MIT**，详见各子目录 `LICENSE`：可自由使用、修改、商用，只需保留版权与许可声明。
 
-## 开源协议
+**第三方引擎不随仓库分发**。GREAT-PVT（GPLv3）、G-Nut/Anubis（GPL）、RTKLIB（GPL 系）需你自行从官方获取。本仓库只通过命令行子进程调用它们，不链接、不修改、不捆绑其代码，**不构成 GPL 衍生作品**，MIT 部分可保持自己的许可。若你把引擎与本工具打包进同一分发包，那部分须遵循引擎协议。
 
-自研代码统一采用 **MIT** 协议，详见各仓库 `LICENSE`。第三方引擎与数据源各遵守其自身条款。
+**不含数据与凭据**：仓库内无观测数据、SP3 产品、`earthdata.txt` 等文件（已写入 `.gitignore`），CDDIS 账号通过环境变量读取。
 
 ## 运行配置
 
-各子项目默认相对脚本目录运行。需要指向自己的工程目录时，用环境变量覆盖（如 `GNSS_BASE`、`GNSS_PVT_PKG`、`GNSS_ANUBIS_PKG`、`GNSS_ASSETS`、`ANUBIS_EXE` 等）；只依赖标准库，绘图脚本另需 `matplotlib`（见根目录 `requirements.txt`）。完整变量表见 [USAGE.html](USAGE.html#env) 与各子项目 README。
+需要 Python 3.8+。核心调度、下载、解析只用标准库，绘图脚本另需 `matplotlib`（`pip install -r requirements.txt`）。
+
+各子项目默认相对脚本目录运行，无写死盘符；要指向自己的工程目录，用环境变量覆盖（`GNSS_BASE`、`GNSS_PVT_PKG`、`GNSS_ANUBIS_PKG`、`ANUBIS_EXE` 等，完整表见 [USAGE.html#env](USAGE.html#env)）。少数历史默认值（样例测站 `BJFS_2025080`、2025 年 DOY 80）保留在 `gx_run.py` / `gx_worker.py`，用 `GNSS_SAMPLE` / `GNSS_YEAR` / `GNSS_DOY` 覆盖即可。
 
 ## 交流与反馈
 
 - Issues：在本仓库 Issues 页公开提问或报告问题。
 - Discussions：在本仓库 Discussions 页像论坛一样发帖交流（已开启）。
-
-## 状态
-
-已整理并完成脱敏检查，推送到 GitHub：`zouzhouyyy/GNSS-Automation-Toolchain`。使用与依赖见上方文档链接。
