@@ -50,27 +50,21 @@ All three layers share the download and algorithm modules in `gnss-data-tools`. 
 - Multi-source download: BKG / Wuhan University IGS / NASA CDDIS redundancy, automatic Hatanaka decompression
 - Pure-Python SPP engine and satellite elevation/azimuth computation (zero external engine dependency)
 
-## Important notes
+## License & compliance
 
-- No engines bundled: GREAT-PVT is GPLv3, Anubis is GPL, RTKLIB is GPL-family. This repository only calls their command lines and does not bundle or redistribute them (otherwise the whole distribution would have to be GPL-licensed). Obtain engines from official channels and comply with their licenses.
-- No data or credentials: no observation data, SP3 products or `earthdata.txt`-style files are included; they are listed in `.gitignore`. CDDIS accounts are read from environment variables.
-- No local paths: hardcoded `D:\` / `C:\Users\...` paths have been replaced with relative paths or environment variables. A few historical defaults remain in `gx_run.py` / `gx_worker.py` (sample station `BJFS_2025080`, year 2025 / DOY 80); override them with `GNSS_SAMPLE` / `GNSS_YEAR` / `GNSS_DOY`.
-- Double-blind review: if your paper is still under blind review, repository author information may reveal your identity - consider delaying publication until review ends.
-- Public posting is irreversible: once uploaded, content may remain cached after deletion. Never upload observation data, large binaries or credentials.
+**Self-developed code is MIT** (see each subdirectory's `LICENSE`): free to use, modify and use commercially, provided copyright and license notices are kept.
 
-## License
+**No third-party engines are bundled.** GREAT-PVT (GPLv3), G-Nut/Anubis (GPL) and RTKLIB (GPL-family) must be obtained from their official channels. This repository only invokes them as command-line child processes - it does not link, modify or bundle their code, so it is **not a GPL derivative work** and the MIT parts keep their own license. If you redistribute an engine together with these tools in one package, that part must follow the engine's license.
 
-All self-developed code is licensed under **MIT**; see each subdirectory's `LICENSE`. Third-party engines and data sources follow their own terms. See the [Terms & disclaimers section in USAGE_EN.html](USAGE_EN.html#terms) for the full non-infringement statement.
+**No data or credentials**: no observation data, SP3 products or `earthdata.txt`-style files are included (they are listed in `.gitignore`); CDDIS accounts are read from environment variables.
 
 ## Configuration
 
-Each subproject runs relative to the script directory by default. To point at your own project directories, override with environment variables (e.g. `GNSS_BASE`, `GNSS_PVT_PKG`, `GNSS_ANUBIS_PKG`, `GNSS_ASSETS`, `ANUBIS_EXE`). Only the standard library is required; plotting scripts additionally need `matplotlib` (see the root `requirements.txt`). See the [environment variable reference](USAGE_EN.html#env) and each subproject's README.
+Requires Python 3.8+. Core scheduling, downloading and parsing use only the standard library; plotting scripts additionally need `matplotlib` (`pip install -r requirements.txt`).
+
+Each subproject runs relative to its script directory by default, with no hardcoded drive letters. To point at your own project directories, override with environment variables (`GNSS_BASE`, `GNSS_PVT_PKG`, `GNSS_ANUBIS_PKG`, `ANUBIS_EXE`, etc. - full table in [USAGE_EN.html#env](USAGE_EN.html#env)). A few historical defaults remain in `gx_run.py` / `gx_worker.py` (sample station `BJFS_2025080`, year 2025 / DOY 80); override them with `GNSS_SAMPLE` / `GNSS_YEAR` / `GNSS_DOY`.
 
 ## Contact & feedback
 
 - Issues: ask questions or report problems publicly on the Issues page.
 - Discussions: post like a forum on the Discussions page (enabled).
-
-## Status
-
-Organized, sanitized and leak-checked, published at `zouzhouyyy/GNSS-Automation-Toolchain`. See the documents linked above for usage and dependencies.
