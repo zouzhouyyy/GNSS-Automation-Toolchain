@@ -159,7 +159,7 @@
   <h2>快速上手：你要准备什么</h2>
   <div class="card">
     <ol class="steps">
-      <li><b>装 Python 3.8+。</b> 绘图脚本额外 <code>pip install matplotlib</code>；核心调度不依赖第三方包。</li>
+      <li><b>装 Python 3.8+。</b> 核心调度只用标准库；绘图脚本额外 <code>pip install -r requirements.txt</code>（只有 matplotlib）。</li>
       <li><b>自备解算/质检引擎。</b> 需要时自行从官方渠道获取 GREAT-PVT、RTKLIB、Anubis，并遵守各自协议。本仓库<b>不含</b>这些引擎——这既是授权要求，也是为了让你的使用方式更清晰（见<a href="#terms">不侵权声明</a>）。</li>
       <li><b>下载代码。</b> 从仓库页面克隆或下载，三个子目录即三套工具，可单独使用。</li>
       <li><b>指路给代码。</b> 默认相对脚本目录运行；要指向你自己的工程目录，用环境变量覆盖（见<a href="#env">环境变量</a>），不必改代码。</li>
@@ -169,7 +169,7 @@
 python 数据获取助手.py              # 打开下载 GUI
 python Anubis质量检测GUI.py         # 打开质检 GUI
 python GREAT_PVT启动器.py           # 打开解算 GUI</code></pre>
-    <div class="ok"><b>好消息</b>：代码里没有写死的本机路径，界面截图里的路径也都是相对路径示例。你下载到任何目录都能直接跑，不会遇到"换台电脑就找不到文件"的问题。</div>
+    <div class="ok"><b>路径说明</b>：没有写死的盘符或用户名路径，界面截图里也是相对路径示例。少数历史默认值（样例测站 `BJFS_2025080`、年份 2025/DOY 80）在 `gx_run.py` / `gx_worker.py` 中保留，动手前按<a href="#env">环境变量</a>里的方式覆盖即可。</div>
   </div>
 </section>
 
@@ -276,6 +276,8 @@ python GREAT_PVT启动器.py                              # 打开解算 GUI</co
       <div class="k">GNSS_MGX_DIR</div><div>MGEX 精密产品目录</div>
       <div class="k">GNSS_PY</div><div>Python 解释器（默认当前 <code>sys.executable</code>）</div>
       <div class="k">ROOT / DRIVE</div><div><code>_monitor.py</code> 的工程根目录 / 监测磁盘</div>
+      <div class="k">DATA_DRIVE</div><div><code>gx_run.py</code> 检查磁盘余量的目标盘（默认当前目录所在盘）</div>
+      <div class="k">GNSS_SAMPLE / GNSS_YEAR / GNSS_DOY</div><div>样例数据目录与年份 / 年积日（默认 <code>sample_data/BJFS_2025080</code>、2025、080）</div>
       <div class="k">ANUBIS_EXE</div><div>Anubis 命令行程序路径</div>
       <div class="k">GNSS_ANALYSIS_CODE</div><div>分析代码目录</div>
       <div class="k">ANUBIS_DIAG_FILE</div><div>诊断输出位置</div>
@@ -358,7 +360,6 @@ python GREAT_PVT启动器.py                              # 打开解算 GUI</co
       <li><b>GitHub Issues</b>：在仓库页面点 <code>Issues</code> → <code>New issue</code>，公开提问或报告问题。</li>
       <li><b>GitHub Discussions</b>：在仓库页面点 <code>Discussions</code>，像论坛一样发帖交流（已开启）。</li>
     </ul>
-    <div class="note"><b>关于群号</b>：QQ 群 / 微信群需本人先建好群，把群号补到这一节即可，访客就能直接加入；不建群用 Discussions 也够用。</div>
   </div>
 </section>
 
