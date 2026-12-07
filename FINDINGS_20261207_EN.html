@@ -254,9 +254,9 @@ socket.getaddrinfo = ipv4_only</code></pre>
 <table>
   <thead><tr><th>Item</th><th>Measured</th></tr></thead>
   <tbody>
-    <tr><td>Branch</td><td><code>main</code>, commit <code>845093b</code></td></tr>
-    <tr><td>Size</td><td>37 files, 1.22 MB (424 KB as ZIP)</td></tr>
-    <tr><td>ZIP integrity</td><td>42 entries, <code>testzip()</code> reports no bad file</td></tr>
+    <tr><td>Branch</td><td><code>main</code>, commit <code>ab5d06f</code> (at this re-check)</td></tr>
+    <tr><td>Size</td><td>39 files (including bilingual documents and a screenshot)</td></tr>
+    <tr><td>ZIP integrity</td><td>Earlier package passed <code>testzip()</code> without bad files; not repackaged after the new documents were added</td></tr>
     <tr><td>Python scripts</td><td>All 23 pass syntax compilation</td></tr>
     <tr><td>Releases</td><td>None; source only, no packaged executable</td></tr>
     <tr><td>Subprojects</td><td>gnss-data-tools / anubis-batch-qc / great-pvt-batch all present</td></tr>
@@ -295,7 +295,7 @@ socket.getaddrinfo = ipv4_only</code></pre>
 
 <div class="box key">
   <div class="t">This is not a new failure</div>
-  <p>Older session indexes already recorded "raw.githubusercontent.com unreachable" and "ghproxy.net plus the original URL works". The path has been broken before; nobody had verified it systematically.</p>
+  <p>The same environment had already shown raw links unreachable while a proxy forward worked; the four channels had simply never been compared side by side before.</p>
 </div>
 
 <h3>5.3 Four channels that work right now</h3>
