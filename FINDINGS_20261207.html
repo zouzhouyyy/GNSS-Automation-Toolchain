@@ -255,9 +255,9 @@ socket.getaddrinfo = ipv4_only</code></pre>
 <table>
   <thead><tr><th>项目</th><th>实测值</th></tr></thead>
   <tbody>
-    <tr><td>分支</td><td><code>main</code>，提交 <code>845093b</code></td></tr>
-    <tr><td>体积</td><td>37 个文件，1.22 MB（ZIP 传输 424 KB）</td></tr>
-    <tr><td>ZIP 完整性</td><td>42 个条目，<code>testzip()</code> 无坏文件</td></tr>
+    <tr><td>分支</td><td><code>main</code>，提交 <code>ab5d06f</code>（本次复验时）</td></tr>
+    <tr><td>体积</td><td>39 个文件（含中英双语文档与截图）</td></tr>
+    <tr><td>ZIP 完整性</td><td>早期版本 <code>testzip()</code> 无坏文件；新增文档后未重新打包</td></tr>
     <tr><td>Python 脚本</td><td>23 个全部通过语法编译检查</td></tr>
     <tr><td>Release</td><td>无，只能下源码，没有打包好的可执行文件</td></tr>
     <tr><td>子项目</td><td>gnss-data-tools / anubis-batch-qc / great-pvt-batch 齐全</td></tr>
@@ -296,7 +296,7 @@ socket.getaddrinfo = ipv4_only</code></pre>
 
 <div class="box key">
   <div class="t">这不是新故障</div>
-  <p>历史会话索引里早有记录："raw.githubusercontent.com 不可达""ghproxy.net + 原 URL 可用"。也就是说这条路此前就不通，只是没人系统验证过。</p>
+  <p>同一环境此前就出现过 raw 直链不可达、代理转发可用的情况，只是当时没有把四种通道放在一起系统验证。</p>
 </div>
 
 <h3>5.3 当前可用的四条路</h3>
