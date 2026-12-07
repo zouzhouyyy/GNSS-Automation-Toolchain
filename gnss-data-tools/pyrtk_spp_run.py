@@ -1,42 +1,44 @@
 # -*- coding: utf-8 -*-
 """
-pyrtk_spp_run.py —— 纯 Python 单点定位运行器（命令行封装）
+pyrtk_spp_run.py 鈥斺€?绾?Python 鍗曠偣瀹氫綅杩愯鍣紙鍛戒护琛屽皝瑁咃級
 ================================================================
-把 GREAT-PVT 的「Python 单点定位」引擎（pyrtk_gnss.spp）包成一个小命令行程序，
-由 GREAT_PVT启动器.py 用子进程方式调用：
-  * 进度/日志实时打到 stdout（启动器会回显到运行日志）；
-  * 退出码 0 表示成功，非 0 表示失败；
-  * 成功产出 RTKLIB 同格式 .pos，交给 rtklib_plot.py 出图。
+鎶?GREAT-PVT 鐨勩€孭ython 鍗曠偣瀹氫綅銆嶅紩鎿庯紙pyrtk_gnss.spp锛夊寘鎴愪竴涓皬鍛戒护琛岀▼搴忥紝
+鐢?GREAT_PVT鍚姩鍣?py 鐢ㄥ瓙杩涚▼鏂瑰紡璋冪敤锛?
+  * 杩涘害/鏃ュ織瀹炴椂鎵撳埌 stdout锛堝惎鍔ㄥ櫒浼氬洖鏄惧埌杩愯鏃ュ織锛夛紱
+  * 閫€鍑虹爜 0 琛ㄧず鎴愬姛锛岄潪 0 琛ㄧず澶辫触锛?
+  * 鎴愬姛浜у嚭 RTKLIB 鍚屾牸寮?.pos锛屼氦缁?rtklib_plot.py 鍑哄浘銆?
 
-关键点：这一套完全不依赖 RTKLIB 的 exe，也不需要联网/下载，
-只要本机能跑 Python（且 源码/Python分析代码/pyrtk_gnss.py 在）就能用。
+鍏抽敭鐐癸細杩欎竴濂楀畬鍏ㄤ笉渚濊禆 RTKLIB 鐨?exe锛屼篃涓嶉渶瑕佽仈缃?涓嬭浇锛?
+鍙鏈満鑳借窇 Python锛堜笖鍚岀洰褰曠殑 pyrtk_gnss.py 鍦級灏辫兘鐢ㄣ€?
 """
 import os
 import sys
 import argparse
 
-# 让本脚本无论被哪个工作目录调用，都能找到同仓的 pyrtk_gnss.py
+# 璁╂湰鑴氭湰鏃犺琚摢涓伐浣滅洰褰曡皟鐢紝閮借兘鎵惧埌鍚岀洰褰曠殑 pyrtk_gnss.py锛?
+# 鍚屾椂鍏煎鏃у竷灞€锛堟簮鐮?Python鍒嗘瀽浠ｇ爜/ 涓?GUI鍚姩鍣? 鍒嗗紑鏀剧疆鐨勬儏鍐碉級銆?
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_PYRTK_DIR = os.path.normpath(os.path.join(_HERE, "..", "Python分析代码"))
-if _PYRTK_DIR not in sys.path:
-    sys.path.insert(0, _PYRTK_DIR)
+_OLD_PYRTK_DIR = os.path.normpath(os.path.join(_HERE, "..", "Python鍒嗘瀽浠ｇ爜"))
+for _d in (_HERE, _OLD_PYRTK_DIR):
+    if os.path.isfile(os.path.join(_d, "pyrtk_gnss.py")) and _d not in sys.path:
+        sys.path.insert(0, _d)
 
 import pyrtk_gnss as G  # noqa: E402
 
 
 def main():
     ap = argparse.ArgumentParser(
-        description="纯 Python 单点定位（GREAT-PVT 内置，免下载 RTKLIB）")
-    ap.add_argument("--obs", required=True, help="RINEX 观测文件(.obs/.??o/.crx)")
-    ap.add_argument("--nav", required=True, help="广播星历(.nav/.??n)")
-    ap.add_argument("--sp3", default="", help="SP3 精密星历(可选，给则优先用)")
-    ap.add_argument("--out", required=True, help="输出 .pos 路径")
-    ap.add_argument("--el", type=float, default=15.0, help="截止高度角(度)")
+        description="绾?Python 鍗曠偣瀹氫綅锛圙REAT-PVT 鍐呯疆锛屽厤涓嬭浇 RTKLIB锛?)
+    ap.add_argument("--obs", required=True, help="RINEX 瑙傛祴鏂囦欢(.obs/.??o/.crx)")
+    ap.add_argument("--nav", required=True, help="骞挎挱鏄熷巻(.nav/.??n)")
+    ap.add_argument("--sp3", default="", help="SP3 绮惧瘑鏄熷巻(鍙€夛紝缁欏垯浼樺厛鐢?")
+    ap.add_argument("--out", required=True, help="杈撳嚭 .pos 璺緞")
+    ap.add_argument("--el", type=float, default=15.0, help="鎴楂樺害瑙?搴?")
     ap.add_argument("--iono", choices=["klob", "off"], default="klob",
-                    help="电离层改正：klob=Klobuchar，off=关闭")
-    ap.add_argument("--trop", action="store_true", help="开启 Saastamoinen 对流层改正")
+                    help="鐢电灞傛敼姝ｏ細klob=Klobuchar锛宱ff=鍏抽棴")
+    ap.add_argument("--trop", action="store_true", help="寮€鍚?Saastamoinen 瀵规祦灞傛敼姝?)
     ap.add_argument("--maxepoch", type=int, default=0,
-                    help="最多解算历元数(0=全部)")
+                    help="鏈€澶氳В绠楀巻鍏冩暟(0=鍏ㄩ儴)")
     args = ap.parse_args()
 
     def log(s):
@@ -45,13 +47,13 @@ def main():
     def prog(n):
         print("epoch %d" % n, flush=True)
 
-    log("加载观测文件：%s" % args.obs)
-    log("加载星历文件：%s" % args.nav)
+    log("鍔犺浇瑙傛祴鏂囦欢锛?s" % args.obs)
+    log("鍔犺浇鏄熷巻鏂囦欢锛?s" % args.nav)
     if args.sp3:
-        log("使用 SP3 精密星历：%s" % args.sp3)
-    log("参数：el_min=%.1f  电离层=%s  对流层=%s"
-        % (args.el, "Klobuchar" if args.iono == "klob" else "关闭",
-           "开" if args.trop else "关"))
+        log("浣跨敤 SP3 绮惧瘑鏄熷巻锛?s" % args.sp3)
+    log("鍙傛暟锛歟l_min=%.1f  鐢电灞?%s  瀵规祦灞?%s"
+        % (args.el, "Klobuchar" if args.iono == "klob" else "鍏抽棴",
+           "寮€" if args.trop else "鍏?))
 
     res = G.spp(
         args.obs, args.nav,
@@ -67,7 +69,7 @@ def main():
 
     n = res.get("n", 0)
     if n == 0:
-        print("[pyrtk] 没有解出任何历元，请检查观测/星历是否匹配、截止高度角是否过高。",
+        print("[pyrtk] 娌℃湁瑙ｅ嚭浠讳綍鍘嗗厓锛岃妫€鏌ヨ娴?鏄熷巻鏄惁鍖归厤銆佹埅姝㈤珮搴﹁鏄惁杩囬珮銆?,
               flush=True)
         return 1
     print("DONE epochs=%d" % n, flush=True)
@@ -79,5 +81,5 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except Exception as e:
-        print("[pyrtk] 运行失败：%s" % e, flush=True)
+        print("[pyrtk] 杩愯澶辫触锛?s" % e, flush=True)
         sys.exit(1)
