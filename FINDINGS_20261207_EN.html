@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Fetching and Download Channels - Field Findings (2026-12-07)</title>
+<style>
+  :root{
+    --ink:#1a2332; --ink-2:#465568; --ink-3:#7a8899;
+    --line:#dfe5ec; --bg:#ffffff; --bg-2:#f5f8fb; --bg-3:#eef3f8;
+    --blue:#1f5f9e; --blue-2:#e8f1fa;
+    --red:#b3261e; --red-2:#fbeceb;
+    --green:#1e6b3f; --green-2:#e9f5ee;
+    --amber:#8a5a00; --amber-2:#fdf4e3;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:0 0 60px;
+    font-family:"Segoe UI","Helvetica Neue",Arial,system-ui,-apple-system,sans-serif;
+    color:var(--ink); background:var(--bg); line-height:1.72; font-size:15px;
+  }
+  .wrap{max-width:920px; margin:0 auto; padding:0 26px}
+
+  header{
+    border-bottom:3px solid var(--blue);
+    padding:42px 0 26px; margin-bottom:34px;
+  }
+  .kicker{color:var(--blue); font-size:12.5px; letter-spacing:.12em; font-weight:700; margin-bottom:10px; text-transform:uppercase}
+  h1{font-size:29px; line-height:1.35; margin:0 0 12px; font-weight:700; letter-spacing:-.01em}
+  .sub{color:var(--ink-2); font-size:15px; margin:0 0 18px}
+  .meta{display:flex; flex-wrap:wrap; gap:10px 26px; font-size:12.5px; color:var(--ink-3)}
+  .meta b{color:var(--ink-2); font-weight:600}
+
+  h2{
+    font-size:20px; margin:46px 0 16px; padding-bottom:9px;
+    border-bottom:1px solid var(--line); font-weight:700;
+  }
+  h2 .num{color:var(--blue); margin-right:9px; font-variant-numeric:tabular-nums}
+  h3{font-size:15.5px; margin:26px 0 9px; color:var(--ink); font-weight:700}
+  p{margin:0 0 13px}
+  ul,ol{margin:0 0 14px; padding-left:22px}
+  li{margin-bottom:7px}
+  code{
+    font-family:Consolas,"Cascadia Mono",Menlo,monospace; font-size:13px;
+    background:var(--bg-3); padding:1.5px 5px; border-radius:3px; color:#0f3d66;
+    word-break:break-all;
+  }
+  a{color:var(--blue); text-decoration:none; border-bottom:1px solid #b9d3ea}
+  a:hover{border-bottom-color:var(--blue)}
+
+  .facts{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:22px 0 8px}
+  .fact{border:1px solid var(--line); border-left:4px solid var(--blue); border-radius:5px; padding:14px 16px; background:var(--bg-2)}
+  .fact.ok{border-left-color:var(--green)}
+  .fact.warn{border-left-color:var(--amber)}
+  .fact.bad{border-left-color:var(--red)}
+  .fact .lab{font-size:12px; color:var(--ink-3); letter-spacing:.05em; margin-bottom:5px; text-transform:uppercase}
+  .fact .val{font-size:17px; font-weight:700; margin-bottom:4px}
+  .fact .note{font-size:12.5px; color:var(--ink-2); line-height:1.55}
+
+  table{width:100%; border-collapse:collapse; margin:14px 0 16px; font-size:13.5px}
+  th,td{padding:9px 11px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top}
+  th{background:var(--bg-3); font-weight:700; font-size:12.5px; color:var(--ink-2); letter-spacing:.02em; white-space:nowrap}
+  td.num,th.num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+  tbody tr:hover{background:#fafcfe}
+  .hi{color:var(--red); font-weight:700}
+  .good{color:var(--green); font-weight:700}
+
+  .box{border:1px solid var(--line); background:var(--bg-2); border-radius:5px; padding:15px 18px; margin:16px 0}
+  .box .t{font-weight:700; margin-bottom:7px; font-size:14px}
+  .box.key{border-left:4px solid var(--blue); background:var(--blue-2); border-color:#c6ddf0}
+  .box.warn{border-left:4px solid var(--amber); background:var(--amber-2); border-color:#eddcb8}
+  .box.bad{border-left:4px solid var(--red); background:var(--red-2); border-color:#f2cfcc}
+  .box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+
+  pre{
+    background:#14202e; color:#dbe6f0; padding:14px 16px; border-radius:5px;
+    overflow-x:auto; font-family:Consolas,"Cascadia Mono",Menlo,monospace;
+    font-size:12.5px; line-height:1.62; margin:12px 0 16px;
+  }
+  pre code{background:none; color:inherit; padding:0}
+
+  .tag{display:inline-block; font-size:11.5px; padding:1.5px 7px; border-radius:3px; font-weight:700; white-space:nowrap}
+  .tag.ok{background:var(--green-2); color:var(--green)}
+  .tag.no{background:var(--red-2); color:var(--red)}
+  .tag.mid{background:var(--amber-2); color:var(--amber)}
+
+  footer{margin-top:52px; padding-top:18px; border-top:1px solid var(--line); font-size:12.5px; color:var(--ink-3)}
+  footer p{margin-bottom:6px}
+
+  @media (max-width:680px){
+    .facts{grid-template-columns:1fr}
+    h1{font-size:23px}
+    .wrap{padding:0 16px}
+  }
+  @media print{
+    body{font-size:11pt; padding:0}
+    .wrap{max-width:none; padding:0}
+    h2{break-after:avoid}
+    table,.box,pre{break-inside:avoid}
+    a{color:var(--ink); border:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Field findings - GNSS data pipeline</div>
+  <h1>Data Fetching and Repository Download Channels</h1>
+  <p class="sub">Two working fetch paths for the KITG/KIT3 three-day rerun, plus a diagnosis of how downloadable this repository is under the current network</p>
+  <div class="meta">
+    <span><b>Date</b> 2026-12-07</span>
+    <span><b>Data range</b> DOY 337-339 (2026-12-03 to 12-05)</span>
+    <span><b>Stations</b> KITG00UZB / KIT300UZB</span>
+    <span><b>Repository</b> zouzhouyyy/GNSS-Automation-Toolchain</span>
+  </div>
+</header>
+
+<h2><span class="num">0</span>Summary</h2>
+
+<div class="facts">
+  <div class="fact ok">
+    <div class="lab">CDDIS archive status</div>
+    <div class="val">4 / 4 archived</div>
+    <div class="note">Both stations' DOY339 observations plus DOY338/339 broadcast ephemerides all returned real content, no 404.</div>
+  </div>
+  <div class="fact ok">
+    <div class="lab">Three-day QC</div>
+    <div class="val">All 6 station-days have ephemerides</div>
+    <div class="note">KITG mean 98.61%, KIT3 mean 86.51%, a gap of 12.10 percentage points.</div>
+  </div>
+  <div class="fact warn">
+    <div class="lab">KIT3 dropped to 81.04% on 12-05</div>
+    <div class="val">Missing observations, not degradation</div>
+    <div class="note">Gap from 10:42:30 to 12:27:00, 104.5 minutes, 208 missing 30 s epochs.</div>
+  </div>
+  <div class="fact bad">
+    <div class="lab">GitHub download channels</div>
+    <div class="val">Two work, two blocked</div>
+    <div class="note">ZIP and API are reachable; raw links and git clone are blocked at the network layer.</div>
+  </div>
+</div>
+
+<h2><span class="num">1</span>CDDIS Archive Check</h2>
+
+<p>Probe only, no download. <code>check_archive.py</code> sends a small Range request for the first 1024 bytes; HTTP 200 with non-HTML content counts as archived.</p>
+
+<table>
+  <thead>
+    <tr><th>Item</th><th>File name</th><th>Path (DOY)</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Observation KITG</td><td><code>KITG00UZB_R_20263390000_01D_30S_MO.crx.gz</code></td><td>2026/339</td><td><span class="tag ok">Archived</span></td></tr>
+    <tr><td>Observation KIT3</td><td><code>KIT300UZB_R_20263390000_01D_30S_MO.crx.gz</code></td><td>2026/339</td><td><span class="tag ok">Archived</span></td></tr>
+    <tr><td>Ephemeris BRDC</td><td><code>BRDC00IGS_R_20263380000_01D_MN.rnx</code></td><td>2026/338</td><td><span class="tag ok">Archived</span></td></tr>
+    <tr><td>Ephemeris BRDC</td><td><code>BRDC00IGS_R_20263390000_01D_MN.rnx</code></td><td>2026/339</td><td><span class="tag ok">Archived</span></td></tr>
+  </tbody>
+</table>
+
+<p>Missing: none. Query failures: none.</p>
+
+<h2><span class="num">2</span>Three-Day QC Results</h2>
+
+<p>Settings: 30 s sampling, 10 degree elevation cutoff, SBAS excluded; each day paired with its own broadcast ephemeris, all six station-days solved successfully.</p>
+
+<table>
+  <thead>
+    <tr><th>Station</th><th class="num">12-03 (337)</th><th class="num">12-04 (338)</th><th class="num">12-05 (339)</th><th class="num">3-day mean</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><b>KITG</b></td><td class="num good">98.58%</td><td class="num good">98.31%</td><td class="num good">98.95%</td><td class="num good">98.61%</td></tr>
+    <tr><td><b>KIT3</b></td><td class="num">88.10%</td><td class="num">90.40%</td><td class="num hi">81.04%</td><td class="num hi">86.51%</td></tr>
+    <tr><td>Difference</td><td class="num">10.48</td><td class="num">7.91</td><td class="num">17.91</td><td class="num">12.10</td></tr>
+  </tbody>
+</table>
+
+<p>Multipath is higher on KIT3 across all four frequencies (GPS L1: 31.70 cm vs KITG 20.70 cm; the largest gap is GLO G1, 47.13 cm vs 36.67 cm). Signal-to-noise ratio is close between the two stations, so the difference is not signal strength but receiver and recording-chain processing.</p>
+
+<h2><span class="num">3</span>Why KIT3 Dropped on 12-05</h2>
+
+<p>Conclusion: the observation file itself is missing data. This is not receiver degradation. Three independent lines of evidence agree.</p>
+
+<table>
+  <thead><tr><th>Evidence</th><th>Observed</th><th>Inference</th></tr></thead>
+  <tbody>
+    <tr><td>RINEX epoch continuity</td><td>2672 / 2880 epochs; gap from <b>10:42:30 to 12:27:00</b>, 6270 s (104.5 min)</td><td>A single break, not a uniformly low day</td></tr>
+    <tr><td>Anubis TOTSUM</td><td><code>Hours = 22.27 h</code>, <code>HavEp = 2672</code></td><td>24 h minus 1.74 h, matching the gap exactly</td></tr>
+    <tr><td>Quality metrics</td><td>GPS L1 multipath 30.5 to 33.6 cm; SNR 40.07 to 38.18 dB-Hz</td><td>Consistent with a signal interruption</td></tr>
+  </tbody>
+</table>
+
+<div class="box key">
+  <div class="t">Decisive corroboration</div>
+  <p>Co-located KITG, same ephemeris, same day, reached <b>98.95%, its best of the three days</b>. Common causes such as weather or ionosphere are ruled out; the problem sits in the KIT3 receiver or its recording chain.</p>
+</div>
+
+<p>Accordingly the report no longer says "KIT3 tracking quality is weaker"; it now states that missing observations caused the drop, annotates the gap duration on the completeness chart, and adds a per-day completeness time series so a single break is not misread as continuous degradation.</p>
+
+<h2><span class="num">4</span>Fetching Lessons: Two Paths, One Mistake</h2>
+
+<h3>4.1 CDDIS observations: force IPv4, fetch the whole file once</h3>
+
+<p>The failure pattern was odd: a 256-byte Range request returned instantly, anything above 8 KB timed out or reset, and 20 minutes passed with no progress.</p>
+
+<p>The root cause is DNS resolving <code>cddis.nasa.gov</code> to an IPv6 address and preferring it, while that IPv6 path does not work. Every timeout was the client waiting on IPv6, unrelated to authentication, rate limiting or chunk size. After forcing IPv4, the 6.3 MB observation file came down in a single GET.</p>
+
+<pre><code>_orig = socket.getaddrinfo
+def ipv4_only(host, port, family=0, *a, **kw):
+    return [x for x in _orig(host, port, socket.AF_INET, *a, **kw)]
+socket.getaddrinfo = ipv4_only</code></pre>
+
+<div class="box warn">
+  <div class="t">Do not chunk</div>
+  <p>Chunking at 512 KB, 64 KB and 256 B was tried: smaller chunks were more stable, but 6 MB at 256 B needs 24,000 requests, which is not viable. Also, building a new opener per chunk re-runs the Earthdata login each time and blows up the authentication rate limit. Once IPv4 is forced, none of the chunking tricks are needed.</p>
+</div>
+
+<h3>4.2 IGS ephemerides: use the Wuhan University FTP</h3>
+
+<p>Ephemerides do not have to come from CDDIS. Anonymous FTP on <code>igs.gnsswhu.cn</code> is not rate limited, and the RINEX3 multi-GNSS ephemerides for DOY338/339 are there, retrieved in seconds. This path came from the 400-station era scripts; it is not a new discovery.</p>
+
+<table>
+  <thead><tr><th>Purpose</th><th>Channel</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td>Broadcast ephemeris 338/339</td><td><code>ftp://igs.gnsswhu.cn/pub/gps/data/daily/2026/brdc/</code></td><td><span class="tag ok">Works</span></td></tr>
+    <tr><td>CDDIS observations</td><td>Python opener + forced IPv4 + single GET</td><td><span class="tag ok">Works</span></td></tr>
+    <tr><td>Other IGS mirrors</td><td><code>igs.ign.fr</code>, <code>igs.bkg.bund.de</code></td><td><span class="tag mid">Not used</span></td></tr>
+  </tbody>
+</table>
+
+<h3>4.3 Lesson: check old scripts before experimenting</h3>
+
+<p>An hour of self-directed network experiments all failed: urllib whole-file, every curl authentication combination, Range chunking, resumable download, mirror probing. After opening two old scripts the answer was right there: <code>great_pvt_fetch.py</code> fetches ephemerides over the Wuhan FTP, and <code>ppp_refetch_2026.py</code> shows the resumable FTP pattern with gzip verification. Following them, all four files arrived in minutes. Even the IPv4 root cause only became obvious while reading those scripts and noticing the IPv6 trap.</p>
+
+<div class="box bad">
+  <div class="t">Cost of trial and error</div>
+  <table style="margin:0">
+    <thead><tr><th>Attempt</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>Python urllib whole-file GET</td><td>Read timeout, 20 minutes with no progress</td></tr>
+      <tr><td>curl without auth / with Basic header</td><td>First returned the HTML login page, second timed out</td></tr>
+      <tr><td>Range 512 KB / 64 KB chunking</td><td>First chunks fine, then repeated resets</td></tr>
+      <tr><td>256 B tiny chunks</td><td>Stable but needs 24,000 requests, not viable</td></tr>
+      <tr><td>Probing non-CDDIS mirrors</td><td>Wrong domain names, all DNS failures</td></tr>
+      <tr><td><b>Forced IPv4, whole file</b></td><td><b>Succeeded first try</b></td></tr>
+      <tr><td><b>Wuhan FTP for ephemerides</b></td><td><b>Succeeded in seconds</b></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2><span class="num">5</span>Repository Downloadability Diagnosis</h2>
+
+<h3>5.1 The repository itself is healthy</h3>
+
+<table>
+  <thead><tr><th>Item</th><th>Measured</th></tr></thead>
+  <tbody>
+    <tr><td>Branch</td><td><code>main</code>, commit <code>845093b</code></td></tr>
+    <tr><td>Size</td><td>37 files, 1.22 MB (424 KB as ZIP)</td></tr>
+    <tr><td>ZIP integrity</td><td>42 entries, <code>testzip()</code> reports no bad file</td></tr>
+    <tr><td>Python scripts</td><td>All 23 pass syntax compilation</td></tr>
+    <tr><td>Releases</td><td>None; source only, no packaged executable</td></tr>
+    <tr><td>Subprojects</td><td>gnss-data-tools / anubis-batch-qc / great-pvt-batch all present</td></tr>
+  </tbody>
+</table>
+
+<h3>5.2 Four-layer diagnosis: the problem is the network, not the repo</h3>
+
+<table>
+  <thead>
+    <tr><th>Host</th><th>TCP / TLS</th><th>HTTP request</th><th>Verdict</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>raw.githubusercontent.com</code><br><span style="font-size:12px;color:var(--ink-3)">185.199.108-111.133</span></td>
+      <td>Connection reset in 0.2 s</td><td>-</td>
+      <td><span class="tag no">Whole range blocked at TCP</span></td>
+    </tr>
+    <tr>
+      <td><code>github.com:443</code></td>
+      <td>TLS handshake OK in 0.3 s</td><td>connect=0, 21 s timeout</td>
+      <td><span class="tag no">HTTP-layer host filtering</span></td>
+    </tr>
+    <tr>
+      <td><code>api.github.com</code></td><td>OK</td><td>HTTP 200</td>
+      <td><span class="tag ok">Works</span></td>
+    </tr>
+    <tr>
+      <td><code>codeload.github.com</code></td><td>OK</td><td>HTTP 200</td>
+      <td><span class="tag ok">Works</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code>git clone</code> was tried with four configurations: Schannel with revocation check disabled, the openssl backend, forced HTTP/1.1, and certificate verification skipped. All stopped at <code>Failed to connect to github.com:443</code>. Since bare TLS works but HTTP requests do not, the block is at the application layer and changing git parameters is pointless.</p>
+
+<div class="box key">
+  <div class="t">This is not a new failure</div>
+  <p>Older session indexes already recorded "raw.githubusercontent.com unreachable" and "ghproxy.net plus the original URL works". The path has been broken before; nobody had verified it systematically.</p>
+</div>
+
+<h3>5.3 Four channels that work right now</h3>
+
+<pre><code># 1. Whole repository (same as the web Download ZIP button)
+curl -L -o repo.zip \
+  https://codeload.github.com/zouzhouyyy/GNSS-Automation-Toolchain/zip/refs/heads/main
+
+# 2. Single file (prefix the raw URL with a proxy)
+curl -L -o README.md \
+  https://ghproxy.net/https://raw.githubusercontent.com/zouzhouyyy/GNSS-Automation-Toolchain/main/README.md
+
+# 3. List the tree, then fetch file by file (API channel)
+https://api.github.com/repos/zouzhouyyy/GNSS-Automation-Toolchain/git/trees/main?recursive=1
+
+# 4. Write to the repository (API channel, needs an authorized connector or token)
+PUT https://api.github.com/repos/zouzhouyyy/GNSS-Automation-Toolchain/contents/&lt;path&gt;</code></pre>
+
+<table>
+  <thead><tr><th>Channel</th><th>Status</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>ghproxy.net</code> / <code>gh-proxy.com</code></td><td><span class="tag ok">Works</span></td><td>Proxy raw single files; 5 files tested, byte counts matched the API records exactly</td></tr>
+    <tr><td><code>ghfast.top</code> / <code>mirror.ghproxy.com</code></td><td><span class="tag no">Fails</span></td><td>Failed in the same test batch</td></tr>
+    <tr><td><code>git clone</code></td><td><span class="tag no">Fails</span></td><td>Blocked at the network layer; no configuration helps</td></tr>
+    <tr><td>Opening the repo in a browser</td><td><span class="tag mid">Depends</span></td><td>Same host as <code>github.com</code>; unreliable in this environment</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="num">6</span>Layout Pitfalls When Exporting to PDF</h2>
+
+<table>
+  <thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
+  <tbody>
+    <tr><td>PDF comes out 216 x 279 mm</td><td>Chrome headless printing defaults to Letter</td><td>Add <code>@page{size:A4;margin:16mm}</code> in CSS</td></tr>
+    <tr><td>Report script raises <code>ValueError</code></td><td><code>100%</code> in CSS is treated as a format placeholder</td><td>When building HTML with <code>%</code>, write CSS percent signs as <code>%%</code></td></tr>
+    <tr><td>Heading stranded at page bottom, figure on next page</td><td>No pagination constraint</td><td>Add <code>break-before:page</code> to the section and <code>break-after:avoid</code> to headings</td></tr>
+    <tr><td>Figures duplicated after a rerun</td><td>Embed script has no idempotency guard</td><td>Remove the old block by marker before inserting</td></tr>
+  </tbody>
+</table>
+
+<p>Final PDF: 6 pages, 210 x 297 mm, 494 KB, one figure per page.</p>
+
+<h2><span class="num">7</span>Scripts and Artifacts for Reproduction</h2>
+
+<table>
+  <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>check_archive.py</code></td><td>CDDIS archive probe, reads only the first 1 KB, writes nothing</td></tr>
+    <tr><td><code>fetch_final.py</code></td><td>Observations via IPv4 whole-file GET, ephemerides via Wuhan FTP</td></tr>
+    <tr><td><code>qc_batch.py</code></td><td>Batch QC over the six station-days, writes <code>qc_summary.json</code></td></tr>
+    <tr><td><code>build_report.py</code> / <code>embed_report.py</code></td><td>Build the HTML report and embed figures as base64</td></tr>
+    <tr><td><code>make_figures.py</code> / <code>make_figure_nature.py</code></td><td>Four standalone charts and the Nature three-panel figure</td></tr>
+    <tr><td><code>_diag_range.py</code> / <code>_diag_block.py</code> / <code>_diag_ipv4.py</code></td><td>Diagnostic scripts from this run, kept as reproduction evidence</td></tr>
+  </tbody>
+</table>
+
+<p>Raw data and QC intermediates live in <code>_raw/</code>, <code>_nav/</code>, <code>_qcwork/</code>; finished deliverables are archived under <code>03_Anubis质量系统/KITG_KIT3对比_20261203-05/</code>.</p>
+
+<div class="box key">
+  <div class="t">Just follow this table next time</div>
+  <table style="margin:0">
+    <tbody>
+      <tr><td>CDDIS observations or products</td><td>Force IPv4 + single whole-file GET, do not chunk</td></tr>
+      <tr><td>IGS broadcast ephemerides</td><td>Prefer <code>igs.gnsswhu.cn</code> FTP</td></tr>
+      <tr><td>Whole GitHub repository</td><td><code>codeload</code> ZIP</td></tr>
+      <tr><td>Single GitHub file</td><td><code>https://ghproxy.net/</code> plus the original raw URL</td></tr>
+      <tr><td>Writing to GitHub</td><td>API channel (connector or token)</td></tr>
+      <tr><td>Technical blockers</td><td>Check old scripts and indexes before experimenting</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<footer>
+  <p>Compiled from measurements taken on 2026-12-07. Every number comes from script output or file verification; nothing is estimated.</p>
+  <p>Repository: <a href="https://github.com/zouzhouyyy/GNSS-Automation-Toolchain">zouzhouyyy/GNSS-Automation-Toolchain</a> | Local copy: <code>05_自研代码与Skills/下载通道实测_20261207/</code></p>
+</footer>
+
+</div>
+</body>
+</html>
