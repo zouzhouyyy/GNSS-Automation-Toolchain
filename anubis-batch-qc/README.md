@@ -33,4 +33,4 @@ python batch_qc.py --help            # 命令行批量检测
 
 ## 协议
 
-本仓库自研代码采用 MIT，详见 [LICENSE](LICENSE)。Anubis 本体为 GNU GPL，其协议不适用于本仓库代码，但使用 Anubis 时须遵守其自身协议。
+本仓库自研代码采用 PolyForm Noncommercial 1.0.0——**允许非商业使用，禁止商业使用与售卖**，详见 [LICENSE](LICENSE)。Anubis 本体为 GNU GPL，其协议不适用于本仓库代码，但使用 Anubis 时须遵守其自身协议。
