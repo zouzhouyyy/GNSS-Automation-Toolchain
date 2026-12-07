@@ -144,7 +144,7 @@
 
 <h2><span class="num">1</span>CDDIS 归档检查</h2>
 
-<p>只做探测、未下载，用 <code>check_archive.py</code> 发 Range 小请求取前 1024 字节，HTTP 200 且内容非 HTML 即判为已归档。</p>
+<p>只做探测、未下载：发一个 Range 小请求取前 1024 字节，HTTP 200 且内容非 HTML 即判为已归档。</p>
 
 <table>
   <thead>
@@ -325,35 +325,11 @@ PUT https://api.github.com/repos/zouzhouyyy/GNSS-Automation-Toolchain/contents/&
   </tbody>
 </table>
 
-<h2><span class="num">6</span>排版踩坑（转 PDF 时）</h2>
+<h2><span class="num">6</span>复现与产物</h2>
 
-<table>
-  <thead><tr><th>现象</th><th>原因</th><th>处理</th></tr></thead>
-  <tbody>
-    <tr><td>PDF 是 216x279 mm</td><td>Chrome 无头打印默认用 Letter</td><td>CSS 写 <code>@page{size:A4;margin:16mm}</code> 才生效</td></tr>
-    <tr><td>报告生成脚本报 <code>ValueError</code></td><td>CSS 里的 <code>100%</code> 被当成格式化占位符</td><td>用 <code>%</code> 拼 HTML 时，CSS 百分号写成 <code>%%</code></td></tr>
-    <tr><td>标题孤零零挂在页底，图在下一页</td><td>分页未约束</td><td>给该节加 <code>break-before:page</code>，标题加 <code>break-after:avoid</code></td></tr>
-    <tr><td>重跑后图重复出现</td><td>内嵌脚本无幂等保护</td><td>插入前先按标记清除旧块</td></tr>
-  </tbody>
-</table>
+<p>本次结论由一套独立脚本产出：归档探测（只取前 1 KB 判定存在性）、IPv4 整文件取数、单天批量质检、报告拼装与制图。这些脚本属于一次性的诊断工具，未随本仓库分发；要复现，按上面 4.1 / 4.2 两节的参数与判断逻辑重写即可，关键只有三点——<b>强制 IPv4</b>、<b>整文件一次取</b>、<b>星历走武大 FTP</b>。</p>
 
-<p>最终 PDF：6 页、210x297 mm、494 KB，两张图各占一页。</p>
-
-<h2><span class="num">7</span>可复现的脚本与产物</h2>
-
-<table>
-  <thead><tr><th>文件</th><th>作用</th></tr></thead>
-  <tbody>
-    <tr><td><code>check_archive.py</code></td><td>CDDIS 归档探测，只取前 1 KB，不落盘</td></tr>
-    <tr><td><code>fetch_final.py</code></td><td>观测走 IPv4 整文件 GET，星历走武大 FTP</td></tr>
-    <tr><td><code>qc_batch.py</code></td><td>六个单天批量质检，输出 <code>qc_summary.json</code></td></tr>
-    <tr><td><code>build_report.py</code> / <code>embed_report.py</code></td><td>生成 HTML 报告并 base64 内嵌图表</td></tr>
-    <tr><td><code>make_figures.py</code> / <code>make_figure_nature.py</code></td><td>四张单图与 Nature 三面板图</td></tr>
-    <tr><td><code>_diag_range.py</code> / <code>_diag_block.py</code> / <code>_diag_ipv4.py</code></td><td>本次诊断脚本，保留作复现证据</td></tr>
-  </tbody>
-</table>
-
-<p>数据与质检中间产物在 <code>_raw/</code>、<code>_nav/</code>、<code>_qcwork/</code>；成品归档在 <code>03_Anubis质量系统/KITG_KIT3对比_20261203-05/</code>。</p>
+<p>数据与质检的中间产物、成品图表均只保留在作者本地工作目录，不在本仓库内。</p>
 
 <div class="box key">
   <div class="t">下次直接照这张表做</div>
@@ -371,7 +347,7 @@ PUT https://api.github.com/repos/zouzhouyyy/GNSS-Automation-Toolchain/contents/&
 
 <footer>
   <p>本文档由 2026-12-07 的实测结果整理，所有数值来自脚本输出与文件核对，未做估算。</p>
-  <p>仓库：<a href="https://github.com/zouzhouyyy/GNSS-Automation-Toolchain">zouzhouyyy/GNSS-Automation-Toolchain</a>　.　本地副本：<code>05_自研代码与Skills/下载通道实测_20261207/</code></p>
+  <p>仓库：<a href="https://github.com/zouzhouyyy/GNSS-Automation-Toolchain">zouzhouyyy/GNSS-Automation-Toolchain</a></p>
 </footer>
 
 </div>
